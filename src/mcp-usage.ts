@@ -34,8 +34,9 @@
  * tool name, and a penetration-scan tool name (`delete_user`, `run_shell`, …) which is the
  * only one of the four a scanner cannot disguise by renaming itself or changing network.
  *
- * @posthog/mcp is pinned EXACTLY (not caret). It is pre-1.0 and ships breaking changes in
- * minor 0.x releases; a caret range would let one land silently on the next npm install.
+ * @posthog/mcp is pinned EXACTLY (not caret). It shipped breaking changes in minor 0.x
+ * releases; since 1.0.0 it follows semver, but an upgrade still changes defaults (1.x turned
+ * on model capture and conversation ids, both switched off below), so bump it on purpose.
  */
 
 import { instrument } from "@posthog/mcp";
@@ -524,6 +525,12 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 		// Errors already go to Workers observability; a second copy in PostHog error
 		// tracking would double-count without adding a signal.
 		enableExceptionAutocapture: false,
+		// 1.x defaults both of these ON. Each injects an extra optional argument into every
+		// tool's schema (`llm_model`, `conversation_id`), and conversation ids also append a
+		// prompt-back to tool results. Off keeps tools/list and responses exactly as they were
+		// on 0.11.7 (diffed against production on 2026-11-21).
+		captureModel: false,
+		enableConversationId: false,
 
 		// `context: true` above only injects the parameter into tools that do not already
 		// declare one — `analytics-parameters.mjs:canInjectAnalyticsParameter` skips injection

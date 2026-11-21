@@ -17,7 +17,7 @@
 	},
 	"dependencies": {
 		"@a2a-js/sdk": "^1.1.0",
-		"@posthog/mcp": "0.11.7",
+		"@posthog/mcp": "1.6.0",
 		"agents": "^0.17.1",
 		"automation-kit": "github:marian-kamenistak/ops-automation-kit#v1.1.1",
 		"posthog-node": "5.51.2",
