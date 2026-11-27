@@ -1,5 +1,7 @@
 # ai-engineering-leader-toolkit
 
+[![mcptry](https://mcptry.com/badge/coach.marian/eng-leadership-toolkit)](https://mcptry.com/servers/coach.marian/eng-leadership-toolkit)
+
 "I just became an engineering manager. What should I focus on?"
 "What's a healthy sprint completion rate?"
 "Do I need a mentor or a coach?"

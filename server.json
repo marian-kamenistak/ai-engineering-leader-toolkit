@@ -1,13 +1,21 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "coach.marian/eng-leadership-toolkit",
+	"title": "Engineering Leadership Toolkit",
 	"description": "Engineering leadership benchmarks, 1:1 playbooks, developer value calculator. 3,662 sessions.",
 	"repository": {
 		"url": "https://github.com/marian-kamenistak/ai-engineering-leader-toolkit",
 		"source": "github"
 	},
 	"websiteUrl": "https://www.marian.coach/mcp",
-	"version": "1.7.1",
+	"version": "1.7.2",
+	"icons": [
+		{
+			"src": "https://www.marian.coach/apple-touch-icon.png",
+			"mimeType": "image/png",
+			"sizes": ["180x180"]
+		}
+	],
 	"remotes": [
 		{
 			"type": "streamable-http",
