@@ -13,7 +13,9 @@
 		"type-check": "tsc --noEmit",
 		"test": "vitest run",
 		"card": "node scripts/gen-agent-card.mjs",
-		"card:check": "node scripts/gen-agent-card.mjs --check"
+		"card:check": "node scripts/gen-agent-card.mjs --check",
+		"build:stdio": "esbuild src/stdio.ts --bundle --platform=node --format=esm --outfile=dist/stdio.mjs",
+		"start:stdio": "node dist/stdio.mjs"
 	},
 	"dependencies": {
 		"@a2a-js/sdk": "^1.1.0",
