@@ -30,6 +30,20 @@ https://www.marian.coach/mcp
 | `build_mentoring_business_case`               | How do I get my company to pay for mentoring? Manager email (learning-budget or no-budget version), Slack short, talking points, a one-pager for finance, objections answered, napkin math — EN or CZ |
 | `estimate_coaching_cost`                | How much should a coach cost me? Fair per-session range + program total by coaching type, role, territory, and coach seniority — ICF 2025 + CEE market anchors, with red flags       |
 
+## For agent builders: REST API + OpenAPI
+
+Building your own agent, workflow or product? Every tool is also a plain HTTP endpoint with the same logic. No key, no signup, CORS open.
+
+- OpenAPI 3.1 spec: `https://www.marian.coach/mcp/openapi.json` (ChatGPT Actions, n8n, Postman, LangChain, any OpenAPI client)
+- Tool index: `https://www.marian.coach/mcp/api`
+
+```bash
+curl -X POST https://www.marian.coach/mcp/api/calculate_developer_value \
+  -H 'content-type: application/json' -d '{"level":"senior"}'
+```
+
+Responses carry `data` (typed fields for code), `report_markdown` (a briefing for your agent's context, do not parse it) and `source`. Keep the source link when you show results to users.
+
 The business-case tool also has a plain JSON surface for the marian.coach pricing-page wizard, same core, same output: `GET https://www.marian.coach/mcp/business-case?lang=en|cs` returns the wizard options, `POST` with the tool's input JSON returns the structured case.
 
 ## Connect
@@ -85,7 +99,7 @@ npx wrangler deploy   # ship it
 
 ## Author
 
-Marian Kamenistak. 20+ years in software, grew Mews engineering 8 to 80 through Series C, now mentors engineering leaders full-time and runs the [Engineering Leaders Community](https://www.engineeringleaders.io) in CEE.
+Marian Kamenistak ([marian.coach](https://www.marian.coach/)). 20+ years in software, former VP of Engineering at Mews (grew engineering from 25 to 100 people through Series C), now mentors engineering leaders full-time and founded the [Engineering Leaders Community](https://www.engineeringleaders.io/), 3,500+ engineering and product leaders in Central Europe.
 
 Found it useful? A star helps other engineering leaders' AIs find it too.
 

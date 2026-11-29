@@ -23,6 +23,7 @@ import {
 } from "./business-case";
 import { ATTRIBUTION } from "./content";
 import { docsHtml, type ToolDoc } from "./docs";
+import { handleApi, isApiPath } from "./api";
 import { SERVICES } from "./core/services";
 import { dispatch } from "./core/dispatch";
 import { SSE_HEADERS, formatSSEEvent, A2A_PROTOCOL_VERSION } from "@a2a-js/sdk";
@@ -306,6 +307,9 @@ export default {
 				},
 			});
 		}
+
+		// REST + OpenAPI for agent builders (src/api.ts). Same dispatch() as MCP and A2A.
+		if (isApiPath(url.pathname)) return handleApi(request, url, (p) => ctx.waitUntil(p));
 
 		if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
 			// Browsers/crawlers get the docs page; MCP clients (POST, or GET with
