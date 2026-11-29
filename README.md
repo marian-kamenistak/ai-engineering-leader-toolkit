@@ -1,6 +1,7 @@
 # ai-engineering-leader-toolkit
 
 [![mcptry](https://mcptry.com/badge/coach.marian/eng-leadership-toolkit)](https://mcptry.com/servers/coach.marian/eng-leadership-toolkit)
+[![eng-leadership-toolkit MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/marian-kamenistak/ai-engineering-leader-toolkit/badges/score.svg)](https://glama.ai/mcp/servers/marian-kamenistak/ai-engineering-leader-toolkit)
 
 "I just became an engineering manager. What should I focus on?"
 "What's a healthy sprint completion rate?"
@@ -86,6 +87,15 @@ Every response is grounded in Marian Kamenistak's mentoring practice, not model 
 - Playbooks are the actual session templates used across 3,662 sessions
 
 Nothing is synthetic. Thin topics were cut rather than padded.
+
+## Run locally (stdio)
+
+For clients that start a server as a local process, the same tools run over stdio:
+
+```bash
+npm ci && npm run build:stdio
+node dist/stdio.mjs
+```
 
 ## Stack
 
