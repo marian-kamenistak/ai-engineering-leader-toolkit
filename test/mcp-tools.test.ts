@@ -44,7 +44,7 @@ beforeAll(async () => {
 });
 
 describe("tools/list", () => {
-	it("advertises the same eleven tools, every field optional", async () => {
+	it("advertises the same twenty-one tools, every field optional", async () => {
 		const { tools } = await client.listTools();
 		expect(tools.map((t) => t.name)).toEqual([
 			"get_started",
@@ -58,6 +58,16 @@ describe("tools/list", () => {
 			"get_first_time_manager_guidance",
 			"estimate_coaching_cost",
 			"build_mentoring_business_case",
+			"decide_fire_fix_or_invest",
+			"plan_performance_review",
+			"plan_influence_pitch",
+			"evaluate_next_em_role",
+			"plan_new_team_first_90_days",
+			"assess_vp_engineering_readiness",
+			"rate_team_delivery_health",
+			"sort_team_ai_adoption",
+			"plan_ai_transformation",
+			"search_marian_blog",
 		]);
 		for (const t of tools) expect(t.inputSchema.required ?? [], t.name).toEqual([]);
 	});
@@ -111,6 +121,26 @@ describe("tolerant argument parsing", () => {
 		expect(r.content[0].text).toContain("readiness verdict:");
 		expect(r.content[0].text).toContain("https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/");
 		expect(r.content[0].text).not.toContain("the-first-90-days-as-engineering-manager");
+	});
+});
+
+describe("wave-1 tools over the MCP transport", () => {
+	it("repair string numbers and booleans instead of rejecting them", async () => {
+		const r = await call("rate_team_delivery_health", { roadmap_pct: "40", sprint_completion_pct: "70", ai_tools_rolled_out: "true" });
+		expect(r.isError).toBeFalsy();
+		expect(r.content[0].text).toContain("Roadmap contribution | 40%");
+	});
+
+	it("a bare {} is a probe that returns the field menu, not an error", async () => {
+		const r = await call("decide_fire_fix_or_invest", {});
+		expect(r.isError).toBeFalsy();
+		expect(r.content[0].text).toContain("toxic (required)");
+	});
+
+	it("a wrong enum value is an error naming the valid values", async () => {
+		const r = await call("plan_performance_review", { goals_status: "vague" });
+		expect(r.isError).toBe(true);
+		expect(r.content[0].text).toContain("One of: none, set-by-manager, set-by-person");
 	});
 });
 
