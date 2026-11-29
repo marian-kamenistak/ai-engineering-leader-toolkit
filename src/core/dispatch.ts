@@ -48,6 +48,7 @@ import {
 	renderValueBriefing,
 	type BenchmarkTopic,
 } from "./briefings";
+import { P1_HANDLERS } from "../tools";
 import { ALL_EM_SKILLS, ALL_SKILLS, SERVICES } from "./services";
 import type { ServiceDefinition, ServiceResult } from "./types";
 
@@ -102,6 +103,9 @@ const EM_LEVEL_LABEL: Record<EmLevel, string> = {
 type Handler = (args: Record<string, unknown>) => ServiceResult | Promise<ServiceResult>;
 
 const HANDLERS: Record<string, Handler> = {
+	// Wave 1 (P1): one file per tool under src/tools/, registered through that folder's index.
+	...P1_HANDLERS,
+
 	calculate_developer_value: (a) => {
 		const level = a.level as "junior" | "mid" | "senior" | "staff";
 		const scores = a.scores as Record<string, number> | undefined;

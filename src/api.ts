@@ -22,7 +22,7 @@ import { SERVICES } from "./core/services";
 
 const API_PATH = "/mcp/api";
 export const OPENAPI_PATH = "/mcp/openapi.json";
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 const POSTHOG_KEY = "phc_xEinqUjuFui3wB6suwDFAMjQkF9g3G6GcrdqsZQ98dCW";
 
 const CORS = {
@@ -146,6 +146,15 @@ export async function handleApi(
 		40,
 	);
 
+	// The caller's integration name rides on the Source link so marian.coach analytics can split
+	// the traffic it sends (sdk-js, n8n, langchain, gpt). Anything outside [a-z0-9-] is dropped;
+	// nothing usable left means plain "api".
+	const sourceRef =
+		(url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "")
+			.toLowerCase()
+			.replace(/[^a-z0-9-]/g, "")
+			.slice(0, 30) || "api";
+
 	if (path === OPENAPI_PATH) {
 		return json(openApiSpec(), 200, { "cache-control": "public, max-age=3600" });
 	}
@@ -223,7 +232,7 @@ export async function handleApi(
 				tool: id,
 				data: r.data ?? null,
 				report_markdown: r.report,
-				source: `${SITE}${service.sourcePath}?ref=api`,
+				source: `${SITE}${service.sourcePath}?ref=${sourceRef}`,
 			},
 			200,
 			{ "cache-control": "no-store" },

@@ -79,7 +79,7 @@ function getStartedResult() {
 		(d) => `- "${d.question}" → \`${d.name}\`: ${d.description}`,
 	).join("\n");
 	return text(
-		`This is the Engineering Leadership Toolkit: 9 tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
+		`This is the Engineering Leadership Toolkit: ${SERVICES.length} tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
 		"/mcp",
 	);
 }
@@ -116,7 +116,7 @@ export class EngLeadershipToolkit extends McpAgent<Env, unknown, McpGeo> {
 	server = new McpServer(
 		{
 			name: "eng-leadership-toolkit",
-			version: "1.8.0",
+			version: "1.9.0",
 		},
 		{ instructions: SERVER_INSTRUCTIONS },
 	);

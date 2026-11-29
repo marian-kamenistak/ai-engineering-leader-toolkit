@@ -29,6 +29,16 @@ https://www.marian.coach/mcp
 | `get_first_time_manager_guidance`       | I'm a new EM, now what? The responsibility triangle, six failure modes, readiness self-check                                                                                         |
 | `build_mentoring_business_case`               | How do I get my company to pay for mentoring? Manager email (learning-budget or no-budget version), Slack short, talking points, a one-pager for finance, objections answered, napkin math — EN or CZ |
 | `estimate_coaching_cost`                | How much should a coach cost me? Fair per-session range + program total by coaching type, role, territory, and coach seniority — ICF 2025 + CEE market anchors, with red flags       |
+| `decide_fire_fix_or_invest` | Should I fire, fix or invest in this person? Three criteria (toxic, 60%+ of your time, fixable gap) become a verdict, with exit steps or a written success definition |
+| `plan_performance_review` | How do I run this performance review? Picks the 4-6 of 11 keys that fit (goals, outcomes, check-ins, praise), says when the answer is no review |
+| `plan_influence_pitch` | How do I get my manager to say yes? Places the ask on the six influence levels and says what to add to reach ROI level |
+| `evaluate_next_em_role` | Should I take this EM job? Scores the 10 role-fit questions against one role into a verdict, red flags and questions to ask before signing |
+| `plan_new_team_first_90_days` | I'm taking over a team, what's my 90-day plan? Week-by-week 30-60-90 plan, dated, adapted to the state of the team |
+| `assess_vp_engineering_readiness` | Am I ready for VP Engineering? Scores the three EM-to-VPE gaps and the five conversations before saying yes |
+| `rate_team_delivery_health` | Is my team healthy, and is AI helping delivery? Five metrics against Marian's thresholds, the bottleneck named, off-roadmap work flagged |
+| `sort_team_ai_adoption` | Who on my team resists AI, and what do I do? Green / orange / red by behaviour (10 red signs), one move per colour |
+| `plan_ai_transformation` | Where is my org on AI maturity, and what's next? Level 1-5 with two KPIs each, and what is left of the six-month plan |
+| `search_marian_blog` | What does Marian say about X? Top 5 ranked passages from the public blog with URLs, steering to the matching tool |
 
 ## For agent builders: REST API + OpenAPI
 

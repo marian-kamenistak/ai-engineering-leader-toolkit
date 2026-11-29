@@ -43,6 +43,20 @@ describe("REST API", () => {
 		expect(res.headers.get("access-control-allow-origin")).toBe("*");
 	});
 
+	it("source carries the caller's sanitised ref, falling back to api", async () => {
+		const post = (qs: string) =>
+			call(`/mcp/api/calculate_developer_value${qs}`, {
+				method: "POST",
+				body: JSON.stringify({ level: "senior" }),
+			}).then((r) => r.json() as Promise<{ source: string }>);
+		expect((await post("?ref=n8n")).source).toMatch(/\?ref=n8n$/);
+		expect((await post("?ref=SDK-JS")).source).toMatch(/\?ref=sdk-js$/);
+		expect((await post("?ref=a%20b%26c%3Dd")).source).toMatch(/\?ref=abcd$/);
+		expect((await post("?ref=" + "x".repeat(50))).source).toMatch(/\?ref=x{30}$/);
+		expect((await post("?ref=%20%21")).source).toMatch(/\?ref=api$/);
+		expect((await post("")).source).toMatch(/\?ref=api$/);
+	});
+
 	it("invalid arguments answer 400 with the schema", async () => {
 		const res = await call("/mcp/api/calculate_developer_value", {
 			method: "POST",
