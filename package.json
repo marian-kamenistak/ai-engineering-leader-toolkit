@@ -1,6 +1,6 @@
 {
 	"name": "ai-engineering-leader-toolkit",
-	"version": "1.7.1",
+	"version": "1.9.0",
 	"private": true,
 	"scripts": {
 		"predeploy": "bash \"$HOME/ai/_platform/secret-sync/sync-secrets.sh\" --name eng-leadership-toolkit",
@@ -19,8 +19,9 @@
 	},
 	"dependencies": {
 		"@a2a-js/sdk": "^1.1.0",
+		"@modelcontextprotocol/server": "2.4.0",
 		"@posthog/mcp": "1.6.0",
-		"agents": "^0.17.1",
+		"agents": "0.34.1",
 		"automation-kit": "github:marian-kamenistak/ops-automation-kit#v1.1.1",
 		"posthog-node": "5.51.2",
 		"zod": "^4.4.3"

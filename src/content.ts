@@ -5,7 +5,8 @@
  *   https://www.marian.coach/mentor-vs-coach/
  */
 
-export const SITE = "https://www.marian.coach";
+import { SITE } from "./urls";
+export { SITE };
 
 // One line on every response. The pitch, the free-intro offer and the guardrails live in the
 // server `instructions` (src/index.ts), once, instead of being appended to every answer.

@@ -2,45 +2,99 @@
  * The MCP binding over the registry: tolerant argument parsing survives the move into the
  * generic registration loop.
  *
- * Driven through a real McpServer + Client over an in-memory transport, so the SDK validates
- * every call against the ADVERTISED (permissive) schema before the handler runs — the
- * invariant mcp-tolerant.ts warns that unit tests on parseArgs alone cannot see.
+ * Driven through the real Worker `fetch` (createMcpHandler, SDK v2), once per era: the 2025
+ * `initialize` lane for most of the suite and the 2026-07-28 envelope for the protocol checks.
+ * The SDK validates every call against the ADVERTISED (permissive) schema before the handler
+ * runs, the invariant mcp-tolerant.ts warns that unit tests on parseArgs alone cannot see.
  */
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-// McpAgent is a Durable Object base class from the Workers runtime; the tools only need
-// `this.server`, so a plain base class is enough to run init() under node.
-vi.mock("agents/mcp", () => ({ McpAgent: class {} }));
 vi.mock("../src/mcp-usage", async (orig) => ({
 	...(await orig<typeof import("../src/mcp-usage")>()),
 	instrumentMcpUsage: () => {},
 }));
 
-const { EngLeadershipToolkit } = await import("../src/index");
+const worker = (await import("../src/index")).default;
 
 type CallResult = { isError?: boolean; content: { type: string; text: string }[] };
-let client: Client;
 
-async function call(name: string, args?: Record<string, unknown>): Promise<CallResult> {
-	return (await client.callTool({ name, arguments: args })) as CallResult;
+const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+
+async function rpc(
+	body: Record<string, unknown>,
+	headers: Record<string, string> = {},
+	url = "https://mcp.marian.coach/mcp",
+): Promise<{ status: number; json: any; headers: Headers }> {
+	const res = await worker.fetch(
+		new Request(url, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+				...headers,
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, ...body }),
+		}),
+		{} as Env,
+		ctx,
+	);
+	const text = await res.text();
+	const data = text.split("\n").find((l) => l.startsWith("data: "));
+	return { status: res.status, json: JSON.parse(data ? data.slice(6) : text), headers: res.headers };
 }
 
-beforeAll(async () => {
-	const agent = new EngLeadershipToolkit() as InstanceType<typeof EngLeadershipToolkit> & {
-		env: unknown;
-		props: unknown;
-		ctx: unknown;
-	};
-	agent.env = {};
-	agent.props = {};
-	agent.ctx = { waitUntil: () => {} };
-	await agent.init();
-	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-	await agent.server.connect(serverSide);
-	client = new Client({ name: "test", version: "1.0" });
-	await client.connect(clientSide);
+const META = {
+	"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+	"io.modelcontextprotocol/clientCapabilities": {},
+	"io.modelcontextprotocol/clientInfo": { name: "test", version: "1.0" },
+};
+const modernHeaders = (method: string) => ({ "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": method });
+
+async function call(name: string, args?: Record<string, unknown>): Promise<CallResult> {
+	const r = await rpc({ method: "tools/call", params: { name, ...(args === undefined ? {} : { arguments: args }) } });
+	return r.json.result as CallResult;
+}
+
+/** Same surface the old SDK Client gave this suite. */
+const client = {
+	async listTools() {
+		return (await rpc({ method: "tools/list" })).json.result as {
+			tools: { name: string; inputSchema: { required?: string[] }; outputSchema?: unknown }[];
+		};
+	},
+	async callTool(p: { name: string; arguments?: Record<string, unknown> }) {
+		return (await rpc({ method: "tools/call", params: p })).json.result as Record<string, unknown>;
+	},
+	async getInstructions() {
+		const r = await rpc({
+			method: "initialize",
+			params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
+		});
+		return r.json.result.instructions as string;
+	},
+};
+
+describe("protocol: both eras on one endpoint", () => {
+	it("2026-07-28 server/discover answers without a session", async () => {
+		const r = await rpc({ method: "server/discover", params: { _meta: META } }, modernHeaders("server/discover"));
+		expect(r.status).toBe(200);
+		expect(r.headers.get("mcp-session-id")).toBeNull();
+		expect(JSON.stringify(r.json.result)).toContain("eng-leadership-toolkit");
+	});
+
+	it("2026-07-28 tools/list returns the same tools in the same order as the legacy lane", async () => {
+		const modern = await rpc({ method: "tools/list", params: { _meta: META } }, modernHeaders("tools/list"));
+		const legacy = await client.listTools();
+		expect(modern.json.result.tools.map((t: { name: string }) => t.name)).toEqual(legacy.tools.map((t) => t.name));
+	});
+
+	it("the legacy initialize handshake still works", async () => {
+		const r = await rpc({
+			method: "initialize",
+			params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
+		});
+		expect(r.json.result.serverInfo.name).toBe("eng-leadership-toolkit");
+	});
 });
 
 describe("tools/list", () => {
@@ -123,7 +177,7 @@ describe("responses are briefings", () => {
 	});
 
 	it("the pitch lives in the server instructions once, not in every answer", async () => {
-		expect(client.getInstructions()).toContain("3,662 1:1 leadership sessions");
+		expect(await client.getInstructions()).toContain("3,662 1:1 leadership sessions");
 		const r = await call("get_first_time_manager_guidance", {});
 		const t = r.content[0].text;
 		expect(t).toContain("Next:");

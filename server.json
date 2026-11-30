@@ -7,8 +7,8 @@
 		"url": "https://github.com/marian-kamenistak/ai-engineering-leader-toolkit",
 		"source": "github"
 	},
-	"websiteUrl": "https://www.marian.coach/mcp",
-	"version": "1.7.2",
+	"websiteUrl": "https://www.marian.coach/developers/",
+	"version": "1.9.0",
 	"icons": [
 		{
 			"src": "https://www.marian.coach/apple-touch-icon.png",
@@ -19,7 +19,7 @@
 	"remotes": [
 		{
 			"type": "streamable-http",
-			"url": "https://www.marian.coach/mcp"
+			"url": "https://mcp.marian.coach/mcp"
 		}
 	]
 }

@@ -1,7 +1,7 @@
 # eng-leadership-toolkit
 
 ## What this is
-Remote, authless MCP server for the **mc** stream at `https://www.marian.coach/mcp`
+Remote, authless MCP server for the **mc** stream at `https://mcp.marian.coach/mcp` (alias `www.marian.coach/mcp`; REST `api.marian.coach/v1/toolkit`, A2A `api.marian.coach/a2a/toolkit`)
 (npm name `ai-engineering-leader-toolkit`). Ten tools grounded in Marian's mentoring data:
 `get_started` (routes a greeting/test/unclear message to the right tool below), salary
 calculators, team-lead readiness, benchmarks, mentor/coach chooser, 1:1 playbooks,
@@ -9,10 +9,11 @@ first-time-manager guidance, mentoring business case, coaching cost. `GET /mcp/b
 is the JSON surface for the marian.coach pricing wizard.
 
 ## Stack
-- Cloudflare Worker + Durable Object `EngLeadershipToolkit` (`MCP_OBJECT`), `McpAgent` (`agents` ^0.17), streamable HTTP
+- Cloudflare Worker, `createMcpHandler` from `agents/mcp/server` (`agents` 0.34.1 pinned, MCP SDK v2 `@modelcontextprotocol/server`), stateless, no Durable Object; serves MCP 2026-07-28 and 2025 `initialize` clients on one URL (`buildServer()` in `src/index.ts` is a fresh server per request)
 - TypeScript 6, zod 4, vitest, oxlint/oxfmt, `@posthog/mcp` + `posthog-node`
 - wrangler ^4.105, npm
-- Routes `marian.coach/mcp*` + `www.` — **owns `/mcp*`**; `mentoring-inquiry-builder` nests under `/mcp/mentoring*`
+- Routes `mcp.marian.coach/*` (owns the mcp host; mentoring Worker owns `mcp.marian.coach/mcp/mentoring*`), `api.marian.coach/v1/toolkit*`, `api.marian.coach/a2a/toolkit*`, plus the `www.`/apex `/mcp*` and `/a2a*` aliases
+- REST in `src/api.ts` (OpenAPI 3.1.1 from `SERVICES`, RFC 9457 errors, `API_RATE` ratelimit binding); URLs and the one `VERSION` in `src/urls.ts`; server card `src/server-card.ts`
 - Cron `*/15 * * * *` uptime probe
 
 ## Run / build / deploy / test
@@ -35,10 +36,11 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 ## Definition of done
 - [ ] `npm test` and `npm run type-check` exit 0
 - [ ] `wrangler deploy` exits 0
-- [ ] `tools/list` POST to `https://www.marian.coach/mcp` returns 10 tools; GET returns 200 HTML docs
-- [ ] `GET https://www.marian.coach/mcp/business-case?lang=en` returns 200 JSON
+- [ ] `tools/list` POST to `https://mcp.marian.coach/mcp` (and the www alias) returns 11 tools in both protocol eras; GET returns 200 HTML docs
+- [ ] `GET https://mcp.marian.coach/mcp/business-case?lang=en` returns 200 JSON
 - [ ] `wrangler tail --format json` for 60s: zero `console.error`, zero exceptions
 - [ ] `/mcp/mentoring` still routes to `mentoring-inquiry-builder`
+- [ ] `src/mcp-usage.ts` and `src/mcp-tolerant.ts` stay byte-identical to `mentoring-inquiry-builder`
 
 ## Gotchas
 - Numbers in tool copy (3,662 1:1 leadership sessions, 317 leaders) must match the data-points registry.

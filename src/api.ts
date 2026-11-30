@@ -1,119 +1,346 @@
 /**
- * REST layer for agent builders (ai-mcp-launch Phase 9, brief mc-mcp-agent-builders P0).
+ * REST layer for agent builders, on the house API standard (ai-api-launch, 2026-11-30).
  *
- *   GET  /mcp/api                 -> tool index (id, question, summary, schema link)
- *   POST /mcp/api/<tool_id>       -> { tool, data, report_markdown, source }
- *   GET  /mcp/api/<tool_id>       -> that tool's input JSON Schema + an example call
- *   GET  /mcp/openapi.json        -> OpenAPI 3.1 spec, generated from SERVICES
+ *   https://api.marian.coach/v1/toolkit
+ *     GET  /                    -> index (name, OpenAPI URL, tools)
+ *     GET  /health              -> { status, version }
+ *     GET  /openapi.json        -> OpenAPI 3.1.1, generated from SERVICES
+ *     GET  /tools               -> list_tools
+ *     POST /tools/<tool_id>     -> { tool, data, report_markdown, source }  (one operation per tool)
+ *     GET  /tools/<tool_id>     -> that tool's input JSON Schema (runtime convenience, not in the spec)
  *
- * Same dispatch() as the MCP and A2A transports, so the three cannot drift. Machine consumers
- * (SDKs, the n8n node, LangChain wrappers) read `data`; `report_markdown` is the briefing an
- * agent can paste into context. Never parse `report_markdown` from code: its shape changes
- * per call (response-design.md, "Machine consumers").
+ * Aliases, kept working (decided 2026-11-30, drop after 30 days of zero traffic):
+ *   www.marian.coach/mcp/api, /mcp/api/<tool_id>, /mcp/openapi.json  (the first home of this layer)
  *
- * Public, read-only and free, so CORS is `*`. `?ref=` (or header `x-client`) names the
- * integration for the PostHog `api_call` event: sdk, n8n, langchain, gpt, plugin, curl.
+ * Same dispatch() as the MCP and A2A transports, so the three cannot drift. Machine consumers read
+ * `data`; `report_markdown` is the briefing an agent can paste into context, never to be parsed.
+ *
+ * Public, read-only and free, so CORS is `*`. Errors are RFC 9457 problem details. Every response
+ * carries X-Request-Id and the rate-limit headers. `?ref=` (or header `x-client`) names the
+ * integration for the PostHog `api_call` event.
  */
 
 import { z } from "zod";
-import { SITE } from "./content";
 import { dispatch, InvalidArgumentsError, UnknownServiceError } from "./core/dispatch";
 import { SERVICES } from "./core/services";
+import { API_BASE, DEV_HUB, MCP_URL, OPENAPI_URL, SITE, VERSION, noSurname } from "./urls";
 
-const API_PATH = "/mcp/api";
-export const OPENAPI_PATH = "/mcp/openapi.json";
-const VERSION = "1.8.0";
+const BASE_PATH = "/v1/toolkit";
+const LEGACY_API = "/mcp/api";
+const LEGACY_SPEC = "/mcp/openapi.json";
 const POSTHOG_KEY = "phc_xEinqUjuFui3wB6suwDFAMjQkF9g3G6GcrdqsZQ98dCW";
+const RATE_LIMIT = 120;
+const RATE_WINDOW = 60;
+const PROBLEM_BASE = `${DEV_HUB}errors/`;
+
+/** Cloudflare Workers ratelimit binding (wrangler.jsonc `ratelimits`). */
+export interface RateLimiter {
+	limit(opts: { key: string }): Promise<{ success: boolean }>;
+}
+export interface ApiEnv {
+	API_RATE?: RateLimiter;
+}
 
 const CORS = {
 	"access-control-allow-origin": "*",
 	"access-control-allow-methods": "GET, POST, OPTIONS",
-	"access-control-allow-headers": "content-type, x-client",
+	"access-control-allow-headers": "content-type, x-client, idempotency-key",
+	"access-control-expose-headers":
+		"X-Request-Id, RateLimit, RateLimit-Policy, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
+	"access-control-max-age": "86400",
 };
 
-const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
-	Response.json(body, { status, headers: { ...CORS, ...extra } });
+/** The path under the product base, or null when this is not an API path. `legacy` marks the
+ *  old www home so errors keep their old `error` code for existing callers. */
+export function resolveApiPath(pathname: string): { sub: string; legacy: boolean } | null {
+	const p = pathname.replace(/\/+$/, "") || "/";
+	if (p === BASE_PATH || p.startsWith(`${BASE_PATH}/`)) return { sub: p.slice(BASE_PATH.length) || "/", legacy: false };
+	if (p === LEGACY_SPEC) return { sub: "/openapi.json", legacy: true };
+	if (p === LEGACY_API) return { sub: "/", legacy: true };
+	if (p.startsWith(`${LEGACY_API}/`)) return { sub: `/tools/${p.slice(LEGACY_API.length + 1)}`, legacy: true };
+	return null;
+}
+
+export const isApiPath = (pathname: string) => resolveApiPath(pathname) !== null;
 
 const inputSchema = (id: string) => {
 	const s = SERVICES.find((x) => x.id === id);
 	return s ? z.toJSONSchema(z.object(s.inputSchema).strict()) : undefined;
 };
 
-export function isApiPath(pathname: string): boolean {
-	const p = pathname.replace(/\/$/, "");
-	return p === API_PATH || p.startsWith(`${API_PATH}/`) || p === OPENAPI_PATH;
+/** Valid arguments for one real call per tool: they become the request example and the source of
+ *  the response example in the spec, so no number in the document is typed by hand. */
+const EXAMPLE_INPUT: Record<string, Record<string, unknown>> = {
+	calculate_developer_value: { level: "senior" },
+	calculate_engineering_manager_value: { level: "em" },
+	assess_team_lead_readiness: {},
+	get_engineering_leadership_benchmarks: { topic: "team-health-thresholds" },
+	choose_mentor_coach_or_advisor: { situation: "I just became a manager and want someone who has done the job" },
+	get_one_on_one_playbook: { situation: "underperformance" },
+	get_first_time_manager_guidance: {},
+	estimate_coaching_cost: {
+		coaching_type: "engineering-leadership",
+		client_role: "em",
+		territory: "cee",
+		coach_seniority: "practitioner-mentor",
+		scope: "quarter",
+	},
+	build_mentoring_business_case: { role: "engineering_manager", lang: "en", situation: "ld_budget" },
+};
+
+/** One-line "when to use it, when not to" per operation, under 300 characters. */
+const WHEN_TO_USE: Record<string, string> = {
+	calculate_developer_value:
+		"Use when someone asks what a software developer is worth or should earn. Needs a level; scores are optional. For managers use calculate_engineering_manager_value.",
+	calculate_engineering_manager_value:
+		"Use when someone asks what an engineering manager or director is worth or should earn. Needs a level; track and scores are optional. For developers use calculate_developer_value.",
+	assess_team_lead_readiness:
+		"Use for 'should I become a team lead?'. Call with no body to get the 17 questions, then call again with all 17 answers for the verdict and top-2 gaps.",
+	get_engineering_leadership_benchmarks:
+		"Use when someone needs citable benchmarks: sprint completion, roadmap share, manager time per report, mentee mix, topic demand. Optional topic narrows it; default is all.",
+	choose_mentor_coach_or_advisor:
+		"Use when someone asks whether they need a mentor, a coach or an advisor. Optional one-sentence situation maps to a recommendation.",
+	get_one_on_one_playbook:
+		"Use when a manager needs a 1:1 script or template for a named situation: first session, underperformance, promotion to manager, better 1:1s, career move.",
+	get_first_time_manager_guidance:
+		"Use when someone just became an engineering manager and asks what to focus on or what goes wrong. Takes no input.",
+	estimate_coaching_cost:
+		"Use when someone asks what a coach or mentor should cost, or whether a quote is fair. Needs coaching type, client role, territory and coach seniority.",
+	build_mentoring_business_case:
+		"Use when someone wants their company to pay for mentoring: manager email, Slack short, one-pager, napkin math. Needs a role; never invents facts, gaps show as [brackets].",
+};
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+type Json = Record<string, unknown>;
+
+let specCache: Promise<Json> | undefined;
+/** Generated once per isolate. Response examples come from a real dispatch() per tool, cut at
+ *  700 characters of briefing. */
+export function openApiSpec(): Promise<Json> {
+	specCache ??= buildSpec();
+	return specCache;
 }
 
-export function openApiSpec(): Record<string, unknown> {
-	const paths: Record<string, unknown> = {};
+const problemRef = { $ref: "#/components/schemas/Problem" };
+const problemResponse = (description: string) => ({
+	description,
+	headers: commonHeaders(),
+	content: { "application/problem+json": { schema: problemRef } },
+});
+function commonHeaders(): Json {
+	return {
+		"X-Request-Id": { description: "Request id, echoed in a problem's `instance`.", schema: { type: "string" } },
+		RateLimit: { description: "IETF RateLimit header: remaining quota and reset seconds.", schema: { type: "string" } },
+		"RateLimit-Policy": { description: "IETF RateLimit-Policy header: the quota and window.", schema: { type: "string" } },
+		"X-RateLimit-Limit": { description: "Requests allowed per window.", schema: { type: "integer" } },
+		"X-RateLimit-Remaining": { description: "Requests left in this window (the limiter reports allow or deny, so this is an upper bound).", schema: { type: "integer" } },
+		"X-RateLimit-Reset": { description: "Seconds until the window resets.", schema: { type: "integer" } },
+	};
+}
+
+async function buildSpec(): Promise<Json> {
+	const paths: Json = {
+		"/tools": {
+			get: {
+				operationId: "list_tools",
+				tags: ["toolkit"],
+				summary: "List the toolkit's tools",
+				description:
+					"Use first to see which questions the toolkit answers. Returns each tool's id, the question it answers and a one-line summary; then call the matching POST /tools/{id} operation.",
+				responses: {
+					"200": {
+						description: "The tools.",
+						headers: commonHeaders(),
+						content: {
+							"application/json": {
+								schema: { $ref: "#/components/schemas/ToolList" },
+								example: {
+									tools: SERVICES.slice(0, 2).map((s) => ({
+										id: s.id,
+										question: s.question,
+										summary: noSurname(s.summary),
+										endpoint: `${API_BASE}/tools/${s.id}`,
+									})),
+								},
+							},
+						},
+					},
+					"429": problemResponse("Rate limit exceeded; wait `Retry-After` seconds."),
+				},
+			},
+		},
+		"/health": {
+			get: {
+				operationId: "get_health",
+				tags: ["toolkit"],
+				summary: "Check the API is up",
+				description: "Use for monitoring. Returns status and the deployed version; never cached.",
+				responses: {
+					"200": {
+						description: "Healthy.",
+						headers: commonHeaders(),
+						content: {
+							"application/json": {
+								schema: { $ref: "#/components/schemas/Health" },
+								example: { status: "ok", version: VERSION },
+							},
+						},
+					},
+				},
+			},
+		},
+	};
+	const schemas: Json = {
+		Problem: {
+			type: "object",
+			required: ["type", "title", "status"],
+			description: "RFC 9457 problem details.",
+			properties: {
+				type: { type: "string", format: "uri", description: "Docs URL for this kind of error." },
+				title: { type: "string" },
+				status: { type: "integer" },
+				detail: { type: "string", description: "What to change, with the accepted arguments." },
+				instance: { type: "string", description: "The X-Request-Id of this call." },
+				errors: {
+					type: "array",
+					description: "Field-level problems, when the arguments were rejected.",
+					items: {
+						type: "object",
+						required: ["field", "message"],
+						properties: { field: { type: "string" }, message: { type: "string" } },
+					},
+				},
+				input_schema: { type: "object", description: "JSON Schema of the accepted arguments, on 400." },
+			},
+		},
+		ToolResult: {
+			type: "object",
+			required: ["tool", "data", "report_markdown", "source"],
+			properties: {
+				tool: { type: "string", description: "The tool id that answered." },
+				data: { type: ["object", "null"], description: "Typed fields for code, when the tool has them." },
+				report_markdown: { type: "string", description: "The briefing for an agent's context. Do not parse it." },
+				source: { type: "object", required: ["name", "url"], properties: { name: { type: "string" }, url: { type: "string", format: "uri" } } },
+			},
+		},
+		ToolList: {
+			type: "object",
+			required: ["tools"],
+			properties: {
+				tools: {
+					type: "array",
+					items: {
+						type: "object",
+						required: ["id", "question", "summary", "endpoint"],
+						properties: {
+							id: { type: "string" },
+							question: { type: "string" },
+							summary: { type: "string" },
+							endpoint: { type: "string", format: "uri" },
+						},
+					},
+				},
+			},
+		},
+		Health: {
+			type: "object",
+			required: ["status", "version"],
+			properties: { status: { type: "string", enum: ["ok"] }, version: { type: "string" } },
+		},
+	};
+
 	for (const s of SERVICES) {
-		paths[`${API_PATH}/${s.id}`] = {
+		const input = EXAMPLE_INPUT[s.id] ?? {};
+		const real = await dispatch(s.id, input);
+		const inputName = `${s.id}_input`;
+		const schema = inputSchema(s.id) as Json;
+		schemas[inputName] = { ...schema, example: input };
+		paths[`/tools/${s.id}`] = {
 			post: {
 				operationId: s.id,
-				summary: s.question,
-				description: s.description,
-				tags: s.tags,
+				tags: ["toolkit"],
+				summary: clip(s.question, 60),
+				description: clip(WHEN_TO_USE[s.id] ?? noSurname(s.summary), 300),
 				requestBody: {
-					required: true,
+					required: Object.keys(s.inputSchema).some((k) => !(s.inputSchema[k] as z.ZodType).safeParse(undefined).success),
 					content: {
 						"application/json": {
-							schema: { $ref: `#/components/schemas/${s.id}_input` },
+							schema: { $ref: `#/components/schemas/${inputName}` },
+							examples: { typical: { summary: "A typical call", value: input } },
 						},
 					},
 				},
 				responses: {
 					"200": {
-						description: "Result: typed data plus the markdown briefing",
+						description: "The answer: typed data plus the markdown briefing.",
+						headers: commonHeaders(),
 						content: {
 							"application/json": {
 								schema: { $ref: "#/components/schemas/ToolResult" },
+								example: {
+									tool: s.id,
+									// A real call; only the surname in the invoicing line is cut, because specs carry the brand.
+									data: JSON.parse(noSurname(JSON.stringify(real.data ?? null))),
+									report_markdown: noSurname(clip(real.report, 700)),
+									source: { name: "marian.coach", url: `${SITE}${s.sourcePath}?ref=api` },
+								},
 							},
 						},
 					},
-					"400": {
-						description: "Invalid arguments; the message lists the accepted ones",
-					},
+					"400": problemResponse("Invalid arguments; `detail` lists the accepted ones and `input_schema` the JSON Schema."),
+					"429": problemResponse("Rate limit exceeded; wait `Retry-After` seconds."),
 				},
 			},
 		};
 	}
-	const schemas: Record<string, unknown> = {
-		ToolResult: {
-			type: "object",
-			required: ["tool", "report_markdown", "source"],
-			properties: {
-				tool: { type: "string" },
-				data: {
-					type: ["object", "null"],
-					description: "Typed fields, when the tool has them",
-				},
-				report_markdown: {
-					type: "string",
-					description: "The briefing for an agent's context. Do not parse it.",
-				},
-				source: { type: "string", format: "uri" },
-			},
-		},
-	};
-	for (const s of SERVICES) schemas[`${s.id}_input`] = inputSchema(s.id);
+
 	return {
-		openapi: "3.1.0",
+		openapi: "3.1.1",
 		info: {
 			title: "Engineering Leadership Toolkit API",
 			version: VERSION,
-			description:
-				"Free, read-only engineering-leadership tools by Marian (marian.coach), grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Same logic as the MCP server at https://www.marian.coach/mcp. No key, no signup. Attribute as: Source: marian.coach.",
-			contact: { name: "Marian", url: `${SITE}/`, email: "marian@marian.coach" },
+			summary: "Free engineering-leadership calculators, playbooks and benchmarks.",
+			description: `Answers engineering-leadership questions (developer and manager pay, team lead readiness, 1:1 playbooks, benchmarks from 3,662 1:1 leadership sessions with 317 engineering leaders, coaching cost, a business case for mentoring) for scripts, integration platforms and AI agents. Same logic as the MCP server at ${MCP_URL}. No API key. Rate limit ${RATE_LIMIT} requests per minute. Attribute as: Source: marian.coach.`,
+			contact: { name: "marian.coach", url: `${SITE}/` },
 			license: { name: "MIT", url: "https://opensource.org/licenses/MIT" },
 		},
-		externalDocs: { url: `${SITE}/mcp`, description: "MCP server docs and connect guides" },
-		servers: [{ url: SITE }],
+		servers: [{ url: API_BASE }],
+		externalDocs: { url: DEV_HUB, description: "Developer hub: MCP servers, REST API, A2A agent" },
+		tags: [{ name: "toolkit", description: "Engineering Leadership Toolkit: read-only tools over first-party mentoring data." }],
+		security: [],
 		paths,
 		components: { schemas },
 	};
 }
 
-function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unknown>) => void) {
+const rid = () => `req_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+
+function problem(
+	status: number,
+	kind: string,
+	title: string,
+	detail: string,
+	ctx: { id: string; legacy: boolean; headers: Record<string, string> },
+	extra: Json = {},
+): Response {
+	const body: Json = {
+		type: `${PROBLEM_BASE}${kind}`,
+		title,
+		status,
+		detail,
+		instance: ctx.id,
+		...extra,
+	};
+	// Old callers read `error` and `message`; keep both on the alias paths.
+	if (ctx.legacy) Object.assign(body, { error: kind.replaceAll("-", "_"), message: detail });
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { ...ctx.headers, "content-type": "application/problem+json" },
+	});
+}
+
+function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unknown>) => void, status: number, ms: number) {
 	waitUntil(
 		fetch("https://eu.i.posthog.com/capture/", {
 			method: "POST",
@@ -123,9 +350,12 @@ function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unkn
 				event: "api_call",
 				distinct_id: `api:${ref}`,
 				properties: {
+					operation: id,
 					tool: id,
 					ref,
 					ok,
+					status,
+					latency_ms: ms,
 					server: "eng-leadership-toolkit",
 					$process_person_profile: false,
 				},
@@ -138,65 +368,128 @@ export async function handleApi(
 	request: Request,
 	url: URL,
 	waitUntil: (p: Promise<unknown>) => void,
+	env: ApiEnv = {},
 ): Promise<Response> {
-	if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-	const path = url.pathname.replace(/\/$/, "");
-	const ref = (url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "direct").slice(
-		0,
-		40,
-	);
+	const resolved = resolveApiPath(url.pathname);
+	if (!resolved) return new Response("Not found", { status: 404 });
+	const { sub, legacy } = resolved;
+	const started = Date.now();
+	const id = rid();
 
-	if (path === OPENAPI_PATH) {
-		return json(openApiSpec(), 200, { "cache-control": "public, max-age=3600" });
+	// Rate limit first, on every method but the preflight. The binding answers allow/deny only,
+	// so `remaining` is the limit while allowed and 0 when denied, never a running count.
+	let allowed = true;
+	if (request.method !== "OPTIONS" && env.API_RATE) {
+		const key = request.headers.get("cf-connecting-ip") ?? "anon";
+		try {
+			allowed = (await env.API_RATE.limit({ key })).success;
+		} catch {
+			allowed = true;
+		}
 	}
+	const remaining = allowed ? RATE_LIMIT : 0;
+	const headers: Record<string, string> = {
+		...CORS,
+		"x-request-id": id,
+		"x-content-type-options": "nosniff",
+		"strict-transport-security": "max-age=31536000; includeSubDomains",
+		"ratelimit-policy": `"default";q=${RATE_LIMIT};w=${RATE_WINDOW}`,
+		ratelimit: `"default";r=${remaining};t=${RATE_WINDOW}`,
+		"x-ratelimit-limit": String(RATE_LIMIT),
+		"x-ratelimit-remaining": String(remaining),
+		"x-ratelimit-reset": String(RATE_WINDOW),
+	};
+	const ctx = { id, legacy, headers };
+	const ok = (body: unknown, extra: Record<string, string> = {}) =>
+		new Response(JSON.stringify(body), { headers: { ...headers, "content-type": "application/json", ...extra } });
 
-	if (path === API_PATH) {
-		return json({
-			name: "Engineering Leadership Toolkit API",
-			version: VERSION,
-			openapi: `${SITE}${OPENAPI_PATH}`,
-			mcp: `${SITE}/mcp`,
-			usage: `POST ${SITE}${API_PATH}/<tool> with a JSON body of the tool's arguments.`,
-			tools: SERVICES.map((s) => ({
-				id: s.id,
-				question: s.question,
-				summary: s.summary,
-				endpoint: `${SITE}${API_PATH}/${s.id}`,
-			})),
-			links: {
-				marian_coach: `${SITE}/`,
-				engineering_leaders_community: "https://www.engineeringleaders.io/",
-			},
+	if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+	if (!allowed) {
+		return problem(429, "rate-limited", "Rate limit exceeded", `More than ${RATE_LIMIT} requests in ${RATE_WINDOW} seconds. Retry after ${RATE_WINDOW} seconds.`, {
+			...ctx,
+			headers: { ...headers, "retry-after": String(RATE_WINDOW) },
 		});
 	}
 
-	const id = path.slice(API_PATH.length + 1);
-	const service = SERVICES.find((s) => s.id === id);
-	if (!service) {
-		return json(
+	const ref = (url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "direct").slice(0, 40);
+	const readOnly = request.method === "GET" || request.method === "HEAD";
+
+	if (sub === "/openapi.json") {
+		if (!readOnly) return problem(405, "method-not-allowed", "Method not allowed", "Use GET.", { ...ctx, headers: { ...headers, allow: "GET, OPTIONS" } });
+		return ok(await openApiSpec(), { "cache-control": "public, max-age=3600" });
+	}
+	if (sub === "/health") {
+		return ok({ status: "ok", version: VERSION }, { "cache-control": "no-store" });
+	}
+	if (sub === "/") {
+		return ok(
 			{
-				error: "unknown_tool",
-				message: `No tool "${id}".`,
-				tools: SERVICES.map((s) => s.id),
+				name: "Engineering Leadership Toolkit API",
+				version: VERSION,
+				openapi: OPENAPI_URL,
+				docs: DEV_HUB,
+				mcp: MCP_URL,
+				usage: `POST ${API_BASE}/tools/<tool> with a JSON body of the tool's arguments.`,
+				health: `${API_BASE}/health`,
+				tools: SERVICES.map((s) => ({
+					id: s.id,
+					question: s.question,
+					summary: noSurname(s.summary),
+					endpoint: `${API_BASE}/tools/${s.id}`,
+				})),
+				links: { marian_coach: `${SITE}/`, engineering_leaders_community: "https://www.engineeringleaders.io/" },
 			},
-			404,
+			{ "cache-control": "public, max-age=300" },
+		);
+	}
+	if (sub === "/tools") {
+		return ok(
+			{
+				tools: SERVICES.map((s) => ({
+					id: s.id,
+					question: s.question,
+					summary: noSurname(s.summary),
+					endpoint: `${API_BASE}/tools/${s.id}`,
+				})),
+			},
+			{ "cache-control": "public, max-age=300" },
 		);
 	}
 
+	const m = /^\/tools\/([^/]+)$/.exec(sub);
+	const service = m ? SERVICES.find((s) => s.id === m[1]) : undefined;
+	if (!m || !service) {
+		return problem(
+			404,
+			"unknown-tool",
+			"Unknown tool or path",
+			m ? `No tool "${m[1]}". Valid ids: ${SERVICES.map((s) => s.id).join(", ")}.` : `No such path. Start at ${API_BASE}/tools.`,
+			ctx,
+			legacy ? { tools: SERVICES.map((s) => s.id) } : {},
+		);
+	}
+	const toolId = service.id;
+
 	if (request.method === "GET") {
-		return json({
-			tool: id,
-			question: service.question,
-			description: service.description,
-			input_schema: inputSchema(id),
-			example: `curl -X POST ${SITE}${API_PATH}/${id} -H 'content-type: application/json' -d '{}'`,
-		});
+		return ok(
+			{
+				tool: toolId,
+				question: service.question,
+				description: noSurname(service.description),
+				input_schema: inputSchema(toolId),
+				example: `curl -X POST ${API_BASE}/tools/${toolId} -H 'content-type: application/json' -d '${JSON.stringify(EXAMPLE_INPUT[toolId] ?? {})}'`,
+			},
+			{ "cache-control": "public, max-age=300" },
+		);
 	}
 	if (request.method !== "POST") {
-		return json({ error: "method_not_allowed" }, 405, { allow: "GET, POST, OPTIONS" });
+		return problem(405, "method-not-allowed", "Method not allowed", "Use POST to call a tool, GET for its schema.", {
+			...ctx,
+			headers: { ...headers, allow: "GET, POST, OPTIONS" },
+		});
 	}
 	if (Number(request.headers.get("content-length") ?? 0) > 16384) {
-		return json({ error: "too_large" }, 413);
+		return problem(413, "too-large", "Body too large", "Send at most 16 KB of JSON arguments.", ctx);
 	}
 
 	let args: Record<string, unknown> = {};
@@ -204,40 +497,46 @@ export async function handleApi(
 	if (text.trim()) {
 		try {
 			const parsed = JSON.parse(text);
-			if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
-				throw new Error();
+			if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error();
 			args = parsed as Record<string, unknown>;
 		} catch {
-			return json(
-				{ error: "invalid_json", message: "Body must be a JSON object of tool arguments." },
-				400,
-			);
+			return problem(400, "invalid-json", "Body is not a JSON object", `Send a JSON object of the tool's arguments, for example ${JSON.stringify(EXAMPLE_INPUT[toolId] ?? {})}.`, ctx);
 		}
 	}
 
 	try {
-		const r = await dispatch(id, args);
-		track(id, ref, true, waitUntil);
-		return json(
+		const r = await dispatch(toolId, args);
+		track(toolId, ref, true, waitUntil, 200, Date.now() - started);
+		return ok(
 			{
-				tool: id,
+				tool: toolId,
 				data: r.data ?? null,
 				report_markdown: r.report,
-				source: `${SITE}${service.sourcePath}?ref=api`,
+				// The first home of this layer returned a bare URL; the alias keeps that shape.
+				source: legacy
+					? `${SITE}${service.sourcePath}?ref=api`
+					: { name: "marian.coach", url: `${SITE}${service.sourcePath}?ref=api` },
 			},
-			200,
 			{ "cache-control": "no-store" },
 		);
 	} catch (e) {
-		track(id, ref, false, waitUntil);
 		if (e instanceof InvalidArgumentsError) {
-			return json(
-				{ error: "invalid_arguments", message: e.message, input_schema: inputSchema(id) },
-				400,
-			);
+			track(toolId, ref, false, waitUntil, 400, Date.now() - started);
+			const fields = e.message
+				.split("\n")
+				.filter((l) => /^ {2}\S+: /.test(l) && !l.includes(" — "))
+				.map((l) => {
+					const [field, ...rest] = l.trim().split(": ");
+					return { field, message: rest.join(": ") };
+				});
+			return problem(400, "invalid-arguments", "Invalid arguments", e.message, ctx, {
+				errors: fields,
+				input_schema: inputSchema(toolId),
+			});
 		}
-		if (e instanceof UnknownServiceError) return json({ error: "unknown_tool" }, 404);
-		console.error("api dispatch failed", id, e);
-		return json({ error: "internal_error" }, 500);
+		track(toolId, ref, false, waitUntil, e instanceof UnknownServiceError ? 404 : 500, Date.now() - started);
+		if (e instanceof UnknownServiceError) return problem(404, "unknown-tool", "Unknown tool", e.message, ctx);
+		console.error("api dispatch failed", toolId, e);
+		return problem(500, "internal-error", "Internal error", `Something failed on our side. Quote ${id} when you report it.`, ctx);
 	}
 }

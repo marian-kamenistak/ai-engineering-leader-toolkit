@@ -1,24 +1,28 @@
 /**
- * Local stdio entry point: the same tools as the remote server at https://www.marian.coach/mcp,
+ * Local stdio entry point: the same tools as the remote server at https://mcp.marian.coach/mcp,
  * for MCP clients and registries (Glama's build check) that start a server as a local process.
  * Same SERVICES registry, same dispatch(), same argument tolerance as src/index.ts, minus the
  * Worker-only parts (usage instrumentation, A2A, the docs page).
  *
  *   npm run build:stdio && node dist/stdio.mjs
  */
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 import { ATTRIBUTION } from "./content";
+import { VERSION } from "./urls";
 import { dispatch } from "./core/dispatch";
 import { SERVICES } from "./core/services";
 import { ignoredNotice, parseArgs, permissiveShape } from "./mcp-tolerant";
+
+const tolerant = (shape: z.ZodRawShape) =>
+	permissiveShape(shape) as unknown as Record<string, z.ZodType>;
 
 const text = (body: string, path: string) => ({
 	content: [{ type: "text" as const, text: body + ATTRIBUTION(path) }],
 });
 
-const server = new McpServer({ name: "eng-leadership-toolkit", version: "1.8.0" });
+const server = new McpServer({ name: "eng-leadership-toolkit", version: VERSION });
 
 server.registerTool(
 	"get_started",
@@ -27,7 +31,7 @@ server.registerTool(
 		annotations: { readOnlyHint: true, openWorldHint: false },
 		description:
 			"Call this for a greeting, a liveness test or 'what can you do'. Returns the questions this server answers, each mapped to the tool that answers it.",
-		inputSchema: permissiveShape({}),
+		inputSchema: tolerant({}),
 	},
 	async () =>
 		text(
@@ -44,7 +48,7 @@ for (const service of SERVICES) {
 			title: service.title,
 			annotations: { readOnlyHint: true, openWorldHint: false },
 			description: service.description,
-			inputSchema: permissiveShape(service.inputSchema),
+			inputSchema: tolerant(service.inputSchema),
 		},
 		async (raw: Record<string, unknown>) => {
 			const parsed = parseArgs(service.id, service.inputSchema, raw);

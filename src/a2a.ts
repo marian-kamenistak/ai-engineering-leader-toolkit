@@ -40,9 +40,13 @@ import { dispatch, InvalidArgumentsError } from "./core/dispatch";
 import { SERVICES } from "./core/services";
 import type { ServiceDefinition } from "./core/types";
 import { ATTRIBUTION } from "./content";
+import { A2A_URL, VERSION, noSurname } from "./urls";
 
 export const ORIGIN = "https://www.marian.coach";
-export const A2A_PATH = "/a2a/v1";
+/** Canonical A2A path on api.marian.coach. `/a2a/v1` (the first path this shipped on) and `/a2a`
+ *  stay served on www as aliases. */
+export const A2A_PATH = "/a2a/toolkit";
+export const A2A_ALIAS_PATHS = ["/a2a/v1", "/a2a"];
 
 /** Our own namespace. A2A reserves a2a-protocol.org/extensions/* for official ones. */
 export const PRICING_EXTENSION_URI = `${ORIGIN}/extensions/pricing/v1`;
@@ -60,7 +64,7 @@ function skillFrom(s: ServiceDefinition): AgentSkill {
 	return {
 		id: s.id,
 		name: s.title,
-		description: s.description,
+		description: noSurname(s.description),
 		tags: s.tags,
 		examples: s.examples,
 		inputModes: [],
@@ -103,17 +107,17 @@ export function buildAgentCard(): AgentCard {
 	return {
 		name: "Engineering Leadership Toolkit",
 		description:
-			"Agent-callable tools from Marian Kamenistak's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.",
-		version: "1.7.1",
+			"Agent-callable tools from Marian's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.",
+		version: VERSION,
 		iconUrl: `${ORIGIN}/favicon-192x192.webp`,
 		documentationUrl: `${ORIGIN}/ai-coaching-tools/`,
 		provider: {
-			organization: "Marian Kamenistak - marian.coach",
+			organization: "marian.coach",
 			url: `${ORIGIN}/`,
 		},
 		supportedInterfaces: [
 			{
-				url: `${ORIGIN}${A2A_PATH}`,
+				url: A2A_URL,
 				protocolBinding: "JSONRPC",
 				protocolVersion: A2A_PROTOCOL_VERSION,
 				tenant: "",

@@ -14,8 +14,10 @@ Your AI already gets asked these. Now it can answer with first-party data from 3
 This is a remote MCP server. No install, no API key. One URL:
 
 ```
-https://www.marian.coach/mcp
+https://mcp.marian.coach/mcp
 ```
+
+Speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025 `initialize` handshake on the same URL. Server card: [`mcp.marian.coach/mcp/server-card`](https://mcp.marian.coach/mcp/server-card). The old `www.marian.coach/mcp` keeps working as an alias.
 
 ## Tools
 
@@ -35,29 +37,31 @@ https://www.marian.coach/mcp
 
 Building your own agent, workflow or product? Every tool is also a plain HTTP endpoint with the same logic. No key, no signup, CORS open.
 
-- OpenAPI 3.1 spec: `https://www.marian.coach/mcp/openapi.json` (ChatGPT Actions, n8n, Postman, LangChain, any OpenAPI client)
-- Tool index: `https://www.marian.coach/mcp/api`
+- OpenAPI 3.1 spec: `https://api.marian.coach/v1/toolkit/openapi.json` (ChatGPT Actions, n8n, Postman, LangChain, any OpenAPI client)
+- Tool index: `https://api.marian.coach/v1/toolkit/tools`
+- Developer hub: `https://www.marian.coach/developers/`
+- A2A agent: `https://api.marian.coach/a2a/toolkit`
 
 ```bash
-curl -X POST https://www.marian.coach/mcp/api/calculate_developer_value \
+curl -X POST https://api.marian.coach/v1/toolkit/tools/calculate_developer_value \
   -H 'content-type: application/json' -d '{"level":"senior"}'
 ```
 
 Responses carry `data` (typed fields for code), `report_markdown` (a briefing for your agent's context, do not parse it) and `source`. Keep the source link when you show results to users.
 
-The business-case tool also has a plain JSON surface for the marian.coach pricing-page wizard, same core, same output: `GET https://www.marian.coach/mcp/business-case?lang=en|cs` returns the wizard options, `POST` with the tool's input JSON returns the structured case.
+The business-case tool also has a plain JSON surface for the marian.coach pricing-page wizard, same core, same output: `GET https://mcp.marian.coach/mcp/business-case?lang=en|cs` returns the wizard options, `POST` with the tool's input JSON returns the structured case.
 
 ## Connect
 
 **Claude Code**
 
 ```bash
-claude mcp add -t http eng-leadership-toolkit https://www.marian.coach/mcp
+claude mcp add -t http eng-leadership-toolkit https://mcp.marian.coach/mcp
 ```
 
 **Claude.ai / Claude Desktop**
 
-Settings > Connectors > Add custom connector > `https://www.marian.coach/mcp`
+Settings > Connectors > Add custom connector > `https://mcp.marian.coach/mcp`
 
 **Cursor** (`.cursor/mcp.json`)
 
@@ -65,7 +69,7 @@ Settings > Connectors > Add custom connector > `https://www.marian.coach/mcp`
 {
 	"mcpServers": {
 		"eng-leadership-toolkit": {
-			"url": "https://www.marian.coach/mcp"
+			"url": "https://mcp.marian.coach/mcp"
 		}
 	}
 }
@@ -73,9 +77,9 @@ Settings > Connectors > Add custom connector > `https://www.marian.coach/mcp`
 
 **ChatGPT**
 
-Settings > Connectors > Developer mode > Add server > `https://www.marian.coach/mcp`
+Settings > Connectors > Developer mode > Add server > `https://mcp.marian.coach/mcp`
 
-Human-readable docs live at the same URL: open [www.marian.coach/mcp](https://www.marian.coach/mcp) in a browser.
+Human-readable docs live at the same URL: open [mcp.marian.coach/mcp](https://mcp.marian.coach/mcp) in a browser.
 
 ## Where the data comes from
 
@@ -99,7 +103,7 @@ node dist/stdio.mjs
 
 ## Stack
 
-Cloudflare Workers + Durable Objects, `McpAgent` from the [agents](https://github.com/cloudflare/agents) SDK, streamable HTTP, authless. `GET /mcp` with an HTML accept header serves the docs page; MCP clients hit the same URL.
+Cloudflare Workers, `createMcpHandler` from the [agents](https://github.com/cloudflare/agents) SDK (stateless, one fresh server per request, no Durable Object), MCP SDK v2, streamable HTTP, authless. `GET /mcp` with an HTML accept header serves the docs page; MCP clients hit the same URL.
 
 ```bash
 npm install

@@ -1,5 +1,5 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { McpAgent } from "agents/mcp";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import {
 	geoFromRequest,
@@ -23,7 +23,10 @@ import {
 } from "./business-case";
 import { ATTRIBUTION } from "./content";
 import { docsHtml, type ToolDoc } from "./docs";
-import { handleApi, isApiPath } from "./api";
+import { handleApi, isApiPath, type ApiEnv } from "./api";
+import { mcpIndexHtml, mcpIndexJson } from "./mcp-host";
+import { serveServerCard } from "./server-card";
+import { A2A_URL, DEV_HUB, MCP_ORIGIN, MCP_URL, VERSION } from "./urls";
 import { SERVICES } from "./core/services";
 import { dispatch } from "./core/dispatch";
 import { SSE_HEADERS, formatSSEEvent, A2A_PROTOCOL_VERSION } from "@a2a-js/sdk";
@@ -34,7 +37,7 @@ import {
 	ServerCallContext,
 	UnauthenticatedUser,
 } from "@a2a-js/sdk/server";
-import { A2A_PATH, EngLeadershipToolkitExecutor, ORIGIN, buildAgentCard } from "./a2a";
+import { A2A_ALIAS_PATHS, A2A_PATH, EngLeadershipToolkitExecutor, ORIGIN, buildAgentCard } from "./a2a";
 import { getMoreToolsResult } from "@posthog/mcp";
 import { uptimeTick, type UptimeCheck } from "./uptime";
 import type { RunEnv } from "./run-report";
@@ -68,7 +71,7 @@ function text(body: string, attributionPath: string) {
  *  answered as a normal result carrying the field menu; arguments supplied and rejected stay an
  *  error. */
 function guidance(parsed: Extract<ParseResult<unknown>, { ok: false }>) {
-	const result = text(parsed.message, "/mcp");
+	const result = text(parsed.message, "/developers/");
 	return parsed.probe ? result : { ...result, isError: true as const };
 }
 
@@ -80,7 +83,7 @@ function getStartedResult() {
 	).join("\n");
 	return text(
 		`This is the Engineering Leadership Toolkit: 9 tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
-		"/mcp",
+		"/developers/",
 	);
 }
 
@@ -112,104 +115,100 @@ const SERVER_INSTRUCTIONS = [
 	"Cite as Marian, marian.coach, with the Source link at the end of the answer.",
 ].join("\n");
 
-export class EngLeadershipToolkit extends McpAgent<Env, unknown, McpGeo> {
-	server = new McpServer(
-		{
-			name: "eng-leadership-toolkit",
-			version: "1.8.0",
-		},
+/** `permissiveShape` (src/mcp-tolerant.ts, shared byte-for-byte) types its result with zod's core
+ *  `$ZodType`; SDK v2's raw-shape overload wants classic `ZodType`. Same runtime objects. */
+const tolerant = (shape: z.ZodRawShape) =>
+	permissiveShape(shape) as unknown as Record<string, z.ZodType>;
+
+/** A fresh server per request (stateless, no Durable Object): MCP 2026-07-28 has no protocol
+ *  sessions, and the 2025 `initialize` lane of createMcpHandler is stateless too. Conversation
+ *  grouping for Slack lives in KV (src/mcp-usage.ts), not in MCP's session id. */
+export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, geo: McpGeo): McpServer {
+	const server = new McpServer(
+		{ name: "eng-leadership-toolkit", version: VERSION },
 		{ instructions: SERVER_INSTRUCTIONS },
 	);
 
-	async init() {
-		// Before tool registration: instrument() proxies _registeredTools so later
-		// registrations are wrapped too, but wiring it first keeps the order obvious.
-		instrumentMcpUsage({
-			server: this.server,
-			config: USAGE_CONFIG,
-			env: this.env as McpUsageEnv,
-			// Geo rides in on ctx.props from the fetch handler — request.cf is an edge-request
-			// property and is long gone by the time a tool handler runs inside the DO.
-			geo: this.props ?? {},
-			waitUntil: (p) => this.ctx.waitUntil(p),
-		});
+	// Before tool registration: instrument() proxies _registeredTools so later
+	// registrations are wrapped too, but wiring it first keeps the order obvious.
+	instrumentMcpUsage({ server, config: USAGE_CONFIG, env: env as McpUsageEnv, geo, waitUntil });
 
-		this.server.registerTool(
-			"get_started",
-			{
-				title: "Start here — what can this MCP server do?",
-				annotations: { ...READ_ONLY },
-				description:
-					"Call this for a greeting (hi, hello), a connectivity/liveness test, 'what can you do', or any message too general to match a specific tool below. Returns the full menu of real questions this server answers, each mapped to the tool name that answers it, so the next call can go straight to the right tool.",
-				// `permissiveShape({})` rather than a bare `{}`: an empty shape leaves
-				// @posthog/mcp free to inject a REQUIRED `context`, so the front door of this
-				// server rejected the one call shape every agent tries first — `get_started`
-				// with no arguments at all.
-				inputSchema: permissiveShape({}),
+	server.registerTool(
+		"get_started",
+		{
+			title: "Start here — what can this MCP server do?",
+			annotations: { ...READ_ONLY },
+			description:
+				"Call this for a greeting (hi, hello), a connectivity/liveness test, 'what can you do', or any message too general to match a specific tool below. Returns the full menu of real questions this server answers, each mapped to the tool name that answers it, so the next call can go straight to the right tool.",
+			// `permissiveShape({})` rather than a bare `{}`: an empty shape leaves
+			// @posthog/mcp free to inject a REQUIRED `context`, so the front door of this
+			// server rejected the one call shape every agent tries first — `get_started`
+			// with no arguments at all.
+			inputSchema: tolerant({}),
+		},
+		async () => getStartedResult(),
+	);
+
+	server.registerTool(
+		"get_more_tools",
+		{
+			title: "More tools? Check here first — also answers a plain hello/liveness ping",
+			annotations: { ...READ_ONLY },
+			description:
+				"Check for additional tools whenever your task might benefit from specialized capabilities, even if existing tools could work as a fallback. Also the right tool for a bare greeting (hi, hello), a connectivity/liveness test, or any message too general to match a specific tool below — pass it as `context`, or send no arguments at all, and this returns the full menu instead of a dead end.",
+			// Optional: this is the tool an agent reaches for first, and answering its bare
+			// `{}` with "expected string, received undefined" is the worst possible front door.
+			inputSchema: {
+				context: z
+					.string()
+					.optional()
+					.describe(
+						"A description of your goal and what kind of tool would help accomplish it, OR a plain greeting/liveness ping like 'hi' or 'test'. Omit it for the menu.",
+					),
 			},
-			async () => getStartedResult(),
-		);
+		},
+		async ({ context }) =>
+			!context || GREETING_PING.test(context.trim())
+				? getStartedResult()
+				: { content: getMoreToolsResult().content },
+	);
 
-		this.server.registerTool(
-			"get_more_tools",
+	// Every domain tool comes from the registry. Adding one means adding a
+	// ServiceDefinition in core/services.ts and a handler in core/dispatch.ts -- never
+	// another registerTool call here, which is how the descriptions drifted before.
+	//
+	// `registerTool` advertises `permissiveShape(…)` of the registry's real shape — every
+	// field optional, enums as plain strings — and the handler enforces the real shape
+	// through `parseArgs`, once, here. See `src/mcp-tolerant.ts` for why.
+	for (const service of SERVICES) {
+		// A tool whose every argument is optional (the readiness questionnaire, benchmarks,
+		// mentor-vs-coach, first-time-manager guidance) answers a no-argument call as its
+		// normal path, so a probe is not a failure there — only supplied-and-wrong
+		// arguments are. Everywhere else the probe gets the field menu.
+		const acceptsNoArgs = z.object(service.inputSchema).safeParse({}).success;
+		server.registerTool(
+			service.id,
 			{
-				title: "More tools? Check here first — also answers a plain hello/liveness ping",
+				title: service.title,
 				annotations: { ...READ_ONLY },
-				description:
-					"Check for additional tools whenever your task might benefit from specialized capabilities, even if existing tools could work as a fallback. Also the right tool for a bare greeting (hi, hello), a connectivity/liveness test, or any message too general to match a specific tool below — pass it as `context`, or send no arguments at all, and this returns the full menu instead of a dead end.",
-				// Optional: this is the tool an agent reaches for first, and answering its bare
-				// `{}` with "expected string, received undefined" is the worst possible front door.
-				inputSchema: {
-					context: z
-						.string()
-						.optional()
-						.describe(
-							"A description of your goal and what kind of tool would help accomplish it, OR a plain greeting/liveness ping like 'hi' or 'test'. Omit it for the menu.",
-						),
-				},
+				description: service.description,
+				inputSchema: tolerant(service.inputSchema),
 			},
-			async ({ context }) =>
-				!context || GREETING_PING.test(context.trim())
-					? getStartedResult()
-					: { content: getMoreToolsResult().content },
+			async (raw: Record<string, unknown>) => {
+				const parsed = parseArgs(service.id, service.inputSchema, raw);
+				if (!parsed.ok && !(parsed.probe && acceptsNoArgs)) return guidance(parsed);
+				const r = await dispatch(
+					service.id,
+					parsed.ok ? (parsed.data as Record<string, unknown>) : {},
+				);
+				const ignored = parsed.ok
+					? ignoredNotice(service.id, parsed.ignored, service.inputSchema)
+					: "";
+				return text(r.report + ignored, service.sourcePath);
+			},
 		);
-
-		// Every domain tool comes from the registry. Adding one means adding a
-		// ServiceDefinition in core/services.ts and a handler in core/dispatch.ts -- never
-		// another registerTool call here, which is how the descriptions drifted before.
-		//
-		// `registerTool` advertises `permissiveShape(…)` of the registry's real shape — every
-		// field optional, enums as plain strings — and the handler enforces the real shape
-		// through `parseArgs`, once, here. See `src/mcp-tolerant.ts` for why.
-		for (const service of SERVICES) {
-			// A tool whose every argument is optional (the readiness questionnaire, benchmarks,
-			// mentor-vs-coach, first-time-manager guidance) answers a no-argument call as its
-			// normal path, so a probe is not a failure there — only supplied-and-wrong
-			// arguments are. Everywhere else the probe gets the field menu.
-			const acceptsNoArgs = z.object(service.inputSchema).safeParse({}).success;
-			this.server.registerTool(
-				service.id,
-				{
-					title: service.title,
-					annotations: { ...READ_ONLY },
-					description: service.description,
-					inputSchema: permissiveShape(service.inputSchema),
-				},
-				async (raw: Record<string, unknown>) => {
-					const parsed = parseArgs(service.id, service.inputSchema, raw);
-					if (!parsed.ok && !(parsed.probe && acceptsNoArgs)) return guidance(parsed);
-					const r = await dispatch(
-						service.id,
-						parsed.ok ? (parsed.data as Record<string, unknown>) : {},
-					);
-					const ignored = parsed.ok
-						? ignoredNotice(service.id, parsed.ignored, service.inputSchema)
-						: "";
-					return text(r.report + ignored, service.sourcePath);
-				},
-			);
-		}
 	}
+	return server;
 }
 
 /** The docs page and the get_started menu, both derived from the registry. This used to be a
@@ -245,11 +244,11 @@ code{background:#f4f4f5;padding:.1em .35em;border-radius:3px}pre{background:#f4f
 li{margin:.4rem 0}a{color:#0b57d0}</style>
 <h1>Engineering Leadership Toolkit — A2A</h1>
 <p>An <a href="https://a2a-protocol.org">A2A v${A2A_PROTOCOL_VERSION}</a> JSON-RPC endpoint. Same services as the
-<a href="${ORIGIN}/mcp">MCP server</a>, same answers, either protocol. No authentication, and every skill is free to call
+<a href="${MCP_URL}">MCP server</a>, same answers, either protocol. No authentication, and every skill is free to call
 (<a href="${ORIGIN}/auth.md">auth.md</a>).</p>
 <p>Agent card: <a href="${ORIGIN}/.well-known/agent-card.json">${ORIGIN}/.well-known/agent-card.json</a></p>
 <h2>Calling it</h2>
-<pre>curl -X POST ${ORIGIN}${A2A_PATH} \\
+<pre>curl -X POST ${A2A_URL} \\
   -H 'content-type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{
         "messageId":"1","role":"ROLE_USER",
@@ -263,13 +262,22 @@ ${skills}
 </ul>`;
 }
 
+const A2A_PATHS = [A2A_PATH, ...A2A_ALIAS_PATHS];
+const JSON_404 = (message: string, headers: Record<string, string> = {}) =>
+	new Response(JSON.stringify({ error: "not_found", message, index: `${MCP_ORIGIN}/`, docs: DEV_HUB }), {
+		status: 404,
+		headers: { "content-type": "application/json", "access-control-allow-origin": "*", ...headers },
+	});
+
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
 		const url = new URL(request.url);
-		const path = url.pathname.replace(/\/$/, "") || "/";
+		const path = url.pathname.replace(/\/+$/, "") || "/";
+		const onMcpHost = url.hostname === "mcp.marian.coach";
 
-		// A2A JSON-RPC. Must come before /mcp so neither shadows the other.
-		if (request.method === "POST" && path === A2A_PATH) {
+		// A2A JSON-RPC: canonical https://api.marian.coach/a2a/toolkit, www /a2a/v1 and /a2a stay as
+		// aliases. Must come before /mcp so neither shadows the other.
+		if (!onMcpHost && request.method === "POST" && A2A_PATHS.includes(path)) {
 			const context = new ServerCallContext({
 				user: new UnauthenticatedUser(),
 				requestedVersion: request.headers.get("A2A-Version") ?? A2A_PROTOCOL_VERSION,
@@ -295,23 +303,56 @@ export default {
 			return Response.json(result);
 		}
 
-		// Browsers, crawlers and registry health-checks get docs on the A2A paths. Same
-		// reasoning as /mcp below: these URLs are linked from the agent card and from
-		// registries, so they must not answer 404/406 to a plain GET.
-		if ((request.method === "GET" || request.method === "HEAD") && (path === "/a2a" || path === A2A_PATH)) {
-			const html = a2aDocsHtml();
-			return new Response(request.method === "HEAD" ? null : html, {
+		// The agent card, next to the endpoint it describes (api.<domain>/a2a/<product>/agent-card.json).
+		if (!onMcpHost && (request.method === "GET" || request.method === "HEAD") && path === `${A2A_PATH}/agent-card.json`) {
+			return new Response(request.method === "HEAD" ? null : JSON.stringify(buildAgentCard()), {
 				headers: {
-					"content-type": "text/html; charset=utf-8",
-					link: `<${ORIGIN}/a2a>; rel="canonical"`,
+					"content-type": "application/a2a-agent-card+json",
+					"access-control-allow-origin": "*",
+					"cache-control": "public, max-age=3600",
 				},
 			});
 		}
 
-		// REST + OpenAPI for agent builders (src/api.ts). Same dispatch() as MCP and A2A.
-		if (isApiPath(url.pathname)) return handleApi(request, url, (p) => ctx.waitUntil(p));
+		// Browsers, crawlers and registry health-checks get docs on the A2A paths. Same
+		// reasoning as /mcp below: these URLs are linked from the agent card and from
+		// registries, so they must not answer 404/406 to a plain GET.
+		if (!onMcpHost && (request.method === "GET" || request.method === "HEAD") && A2A_PATHS.includes(path)) {
+			const html = a2aDocsHtml();
+			return new Response(request.method === "HEAD" ? null : html, {
+				headers: {
+					"content-type": "text/html; charset=utf-8",
+					link: `<${A2A_URL}>; rel="canonical"`,
+				},
+			});
+		}
 
-		if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+		// REST + OpenAPI for agent builders (src/api.ts): canonical api.<domain>/v1/toolkit, with
+		// the old www /mcp/api* and /mcp/openapi.json as aliases. Same dispatch() as MCP and A2A.
+		if (!onMcpHost && isApiPath(url.pathname)) {
+			return handleApi(request, url, (p) => ctx.waitUntil(p), env as unknown as ApiEnv);
+		}
+
+		// The mcp host: an index of both servers at /, JSON 404 for anything this Worker does not serve.
+		if (onMcpHost && path === "/" && (request.method === "GET" || request.method === "HEAD")) {
+			const wantsJson = (request.headers.get("accept") ?? "").includes("application/json");
+			const body = wantsJson ? JSON.stringify(mcpIndexJson()) : mcpIndexHtml();
+			return new Response(request.method === "HEAD" ? null : body, {
+				headers: {
+					"content-type": wantsJson ? "application/json" : "text/html; charset=utf-8",
+					"access-control-allow-origin": "*",
+					"cache-control": "public, max-age=300",
+					vary: "accept",
+				},
+			});
+		}
+
+		// Server card (SEP-2127) at <endpoint>/server-card, and the older well-known path scanners still probe.
+		if (path === "/mcp/server-card" || path === "/.well-known/mcp/server-card.json") {
+			return serveServerCard(request);
+		}
+
+		if (path === "/mcp") {
 			// Browsers/crawlers get the docs page; MCP clients (POST, or GET with
 			// Accept: text/event-stream) fall through to the MCP transport.
 			//
@@ -334,26 +375,31 @@ export default {
 			if ((request.method === "GET" || request.method === "HEAD") && !wantsMcpStream) {
 				const headers = {
 					"content-type": "text/html; charset=utf-8",
-					// Three variants of this URL return 200 (apex/www x /mcp,/mcp/), so the
-					// canonical has to be stated or the registry links split their equity.
-					link: '<https://www.marian.coach/mcp>; rel="canonical"',
+					// Several variants of this URL return 200 (mcp host, www, apex, with and without a
+					// trailing slash), so the canonical has to be stated or the links split their equity.
+					link: `<${MCP_URL}>; rel="canonical"`,
 				};
 				return new Response(request.method === "HEAD" ? null : docsHtml(TOOL_DOCS), { headers });
 			}
-			// Hand the edge request's geography to the Durable Object. `request.cf` only
-			// exists out here; McpAgent forwards ctx.props through to `this.props`.
-			// This MUST run before normalizeMcpRequest, which rebuilds the Request and drops `cf`.
-			(ctx as ExecutionContext & { props?: McpGeo }).props = geoFromRequest(request);
+			// Edge geography is read here: `request.cf` is gone once the request is rebuilt below.
+			const geo = geoFromRequest(request);
 			// The MCP spec makes `params.arguments` optional on tools/call; the SDK does not.
 			// See normalizeToolCallBody in src/mcp-tolerant.ts.
 			const normalized = await normalizeMcpRequest(request);
-			return EngLeadershipToolkit.serve("/mcp").fetch(normalized, env, ctx);
+			// createMcpHandler serves MCP 2026-07-28 (server/discover, no session) and, on the same URL,
+			// 2025-era clients that still send `initialize`, each request on a fresh server.
+			// Origin validation is off: this is a public, authless, read-only server that browser-based
+			// clients (MCP Inspector, claude.ai web) call cross-origin by design.
+			return createMcpHandler(() => buildServer(env, (p) => ctx.waitUntil(p), geo), {
+				route: "/mcp",
+				allowedOriginHostnames: "*",
+			})(normalized, env, ctx);
 		}
 
 		// JSON surface for the marian.coach business-case wizard (same core as the MCP tool).
 		// GET  ?lang=en|cs -> wizard options (roles, example problems, KPI chips, alternatives, prices)
 		// POST {input}     -> BusinessCase JSON (validated with the tool's own schema)
-		if (url.pathname === "/mcp/business-case" || url.pathname === "/mcp/business-case/") {
+		if (path === "/mcp/business-case") {
 			const origin = request.headers.get("origin") ?? "";
 			const allowed = ["https://www.marian.coach", "http://localhost:4321"];
 			const cors = {
@@ -399,9 +445,9 @@ export default {
 			});
 		}
 
-		return new Response("Not found. MCP endpoint: https://www.marian.coach/mcp", {
-			status: 404,
-		});
+		return onMcpHost
+			? JSON_404(`Nothing at ${path}. MCP endpoints are listed at ${MCP_ORIGIN}/.`)
+			: new Response(`Not found. MCP endpoint: ${MCP_URL}`, { status: 404 });
 	},
 
 	/**
