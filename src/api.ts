@@ -177,6 +177,7 @@ async function buildSpec(): Promise<Json> {
 				summary: "Check the API is up",
 				description: "Use for monitoring. Returns status and the deployed version; never cached.",
 				responses: {
+					"429": problemResponse("Rate limit exceeded; wait `Retry-After` seconds."),
 					"200": {
 						description: "Healthy.",
 						headers: commonHeaders(),
@@ -414,8 +415,11 @@ export async function handleApi(
 	const ref = (url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "direct").slice(0, 40);
 	const readOnly = request.method === "GET" || request.method === "HEAD";
 
+	// Every path but a tool call is read-only: an undeclared method is a 405, never the GET answer.
+	if (!sub.startsWith("/tools/") && !readOnly) {
+		return problem(405, "method-not-allowed", "Method not allowed", "Use GET.", { ...ctx, headers: { ...headers, allow: "GET, HEAD, OPTIONS" } });
+	}
 	if (sub === "/openapi.json") {
-		if (!readOnly) return problem(405, "method-not-allowed", "Method not allowed", "Use GET.", { ...ctx, headers: { ...headers, allow: "GET, OPTIONS" } });
 		return ok(await openApiSpec(), { "cache-control": "public, max-age=3600" });
 	}
 	if (sub === "/health") {

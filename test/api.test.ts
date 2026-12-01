@@ -114,3 +114,12 @@ describe("REST API", () => {
 		expect(Object.values(body.links)).toEqual(["https://www.marian.coach/", "https://www.engineeringleaders.io/"]);
 	});
 });
+
+describe("undeclared methods", () => {
+	it("a PUT on a read-only path is a 405 problem, not the GET answer", async () => {
+		const res = await call("/v1/toolkit/tools", { method: "PUT" });
+		expect(res.status).toBe(405);
+		expect(res.headers.get("allow")).toContain("GET");
+		expect((await call("/v1/toolkit/health", { method: "POST" })).status).toBe(405);
+	});
+});
