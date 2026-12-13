@@ -184,3 +184,6 @@ LAUNCH-STATUS.md
 
 # Local memory-search index
 .memsearch/
+
+# Claude worktrees
+.claude/worktrees/

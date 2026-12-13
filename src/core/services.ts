@@ -20,6 +20,7 @@ import { CC_COACH_LEVELS, CC_ROLES, CC_SCOPES, CC_TERRITORIES, CC_TYPES } from "
 import { PILLARS } from "../calculator";
 import { EM_LEVELS, EM_PILLARS, EM_TRACKS } from "../em-calculator";
 import { PLAYBOOK_SITUATIONS } from "../mentoring";
+import { P1_SERVICES } from "../tools";
 import type { ServiceDefinition } from "./types";
 
 export const ALL_SKILLS = PILLARS.flatMap((p) => p.skills);
@@ -284,4 +285,7 @@ export const SERVICES: ServiceDefinition[] = [
 		sourcePath: "/pricing/#business-case",
 		inputSchema: BUSINESS_CASE_INPUT_SHAPE,
 	},
+
+	// Wave 1 (P1): one file per tool under src/tools/, registered through that folder's index.
+	...P1_SERVICES,
 ];

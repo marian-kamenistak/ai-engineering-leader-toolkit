@@ -86,6 +86,17 @@ const EXAMPLE_INPUT: Record<string, Record<string, unknown>> = {
 		scope: "quarter",
 	},
 	build_mentoring_business_case: { role: "engineering_manager", lang: "en", situation: "ld_budget" },
+	// Wave-1 tools (src/tools/*): the same sample inputs test/p1-tools.test.ts runs.
+	decide_fire_fix_or_invest: { toxic: false, gap: "unclear" },
+	plan_performance_review: { goals_status: "none" },
+	plan_influence_pitch: { has_solution: true },
+	evaluate_next_em_role: { reason_to_leave: "burnout", still_sure_tomorrow: true },
+	plan_new_team_first_90_days: { people_problem: true, delivery_stalled: true, no_mentor: true },
+	assess_vp_engineering_readiness: { offer_in_hand: true, strategy_understood: true },
+	rate_team_delivery_health: { roadmap_pct: 40, sprint_completion_pct: 60, epic_cycle_weeks: 9 },
+	sort_team_ai_adoption: { people: { A: ["rumors", "invisible-work"], B: ["not-there-yet"] } },
+	plan_ai_transformation: { reports_vanity_metrics: true, has_contract: false },
+	search_marian_blog: { query: "fire underperformer" },
 };
 
 /** One-line "when to use it, when not to" per operation, under 300 characters. */
@@ -413,6 +424,14 @@ export async function handleApi(
 	}
 
 	const ref = (url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "direct").slice(0, 40);
+	// The caller's integration name rides on the Source link so marian.coach analytics can split
+	// the traffic it sends (sdk-js, n8n, langchain, gpt). Anything outside [a-z0-9-] is dropped;
+	// nothing usable left means plain "api".
+	const sourceRef =
+		(url.searchParams.get("ref") ?? request.headers.get("x-client") ?? "")
+			.toLowerCase()
+			.replace(/[^a-z0-9-]/g, "")
+			.slice(0, 30) || "api";
 	const readOnly = request.method === "GET" || request.method === "HEAD";
 
 	// Every path but a tool call is read-only: an undeclared method is a 405, never the GET answer.
@@ -518,8 +537,8 @@ export async function handleApi(
 				report_markdown: r.report,
 				// The first home of this layer returned a bare URL; the alias keeps that shape.
 				source: legacy
-					? `${SITE}${service.sourcePath}?ref=api`
-					: { name: "marian.coach", url: `${SITE}${service.sourcePath}?ref=api` },
+					? `${SITE}${service.sourcePath}?ref=${sourceRef}`
+					: { name: "marian.coach", url: `${SITE}${service.sourcePath}?ref=${sourceRef}` },
 			},
 			{ "cache-control": "no-store" },
 		);

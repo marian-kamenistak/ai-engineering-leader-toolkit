@@ -137,6 +137,16 @@ describe("every service answers its own declared schema", () => {
 			coach_seniority: "experienced",
 		},
 		build_mentoring_business_case: { role: "engineering_manager" },
+		decide_fire_fix_or_invest: { toxic: false },
+		plan_performance_review: { goals_status: "none" },
+		plan_influence_pitch: { has_solution: true },
+		evaluate_next_em_role: { reason_to_leave: "misalignment" },
+		plan_new_team_first_90_days: {},
+		assess_vp_engineering_readiness: { offer_in_hand: true },
+		rate_team_delivery_health: { roadmap_pct: 50, sprint_completion_pct: 80 },
+		sort_team_ai_adoption: { people: { Ana: ["uses-tools-and-delivers"] } },
+		plan_ai_transformation: {},
+		search_marian_blog: { query: "first 90 days" },
 	};
 
 	for (const s of SERVICES) {
