@@ -4,6 +4,8 @@
  * so HTML only ships when the request accepts text/html.
  */
 
+import { API_BASE, A2A_URL, DEV_HUB, MCP_URL, OPENAPI_URL } from "./urls";
+
 export interface ToolDoc {
 	name: string;
 	question: string;
@@ -29,14 +31,14 @@ export function docsHtml(tools: ToolDoc[]): string {
      landing point of every dofollow link the registry play earns -- and it had no canonical, no
      JSON-LD and no link back into the site. Apex/www x /mcp,/mcp/ all return 200, hence the
      explicit canonical. -->
-<link rel="canonical" href="https://www.marian.coach/mcp">
+<link rel="canonical" href="${MCP_URL}">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engineering Leadership Toolkit — MCP server">
 <meta property="og:description" content="Free remote MCP server: developer value assessment, engineering-leadership benchmarks from 3,662 1:1 leadership sessions, and mentor-vs-coach guidance.">
-<meta property="og:url" content="https://www.marian.coach/mcp">
+<meta property="og:url" content="${MCP_URL}">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Engineering Leadership Toolkit","applicationCategory":"DeveloperApplication","operatingSystem":"Any (remote MCP server)","url":"https://www.marian.coach/mcp","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Marian Kamenistak","url":"https://www.marian.coach/","founder":{"@type":"Organization","name":"Engineering Leaders Community","url":"https://www.engineeringleaders.io/"}},"publisher":{"@type":"Person","name":"Marian Kamenistak","url":"https://www.marian.coach/"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Engineering Leadership Toolkit","applicationCategory":"DeveloperApplication","operatingSystem":"Any (remote MCP server)","url":"${MCP_URL}","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Marian Kamenistak","url":"https://www.marian.coach/","founder":{"@type":"Organization","name":"Engineering Leaders Community","url":"https://www.engineeringleaders.io/"}},"publisher":{"@type":"Person","name":"Marian Kamenistak","url":"https://www.marian.coach/"}}
 </script>
 <style>
 	body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1a1a1a; }
@@ -54,7 +56,7 @@ export function docsHtml(tools: ToolDoc[]): string {
 <body>
 <h1>Engineering Leadership Toolkit — MCP server</h1>
 <p>A free remote MCP server that gives AI assistants direct access to data from Marian Kamenistak's mentoring practice: 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.</p>
-<p><strong>Endpoint:</strong> <code>https://www.marian.coach/mcp</code> (streamable HTTP, no auth, no signup)</p>
+<p><strong>Endpoint:</strong> <code>${MCP_URL}</code> (streamable HTTP, no auth, no signup)</p>
 
 <h2>Tools</h2>
 <table>
@@ -64,22 +66,23 @@ ${rows}
 
 <h2>Connect</h2>
 <p><strong>Claude Code</strong></p>
-<pre>claude mcp add -t http eng-leadership-toolkit https://www.marian.coach/mcp</pre>
-<p><strong>Claude.ai / Claude Desktop</strong> — Settings → Connectors → Add custom connector → paste <code>https://www.marian.coach/mcp</code></p>
+<pre>claude mcp add -t http eng-leadership-toolkit ${MCP_URL}</pre>
+<p><strong>Claude.ai / Claude Desktop</strong> — Settings → Connectors → Add custom connector → paste <code>${MCP_URL}</code></p>
 <p><strong>Cursor</strong> — add to <code>.cursor/mcp.json</code>:</p>
-<pre>{ "mcpServers": { "eng-leadership-toolkit": { "url": "https://www.marian.coach/mcp" } } }</pre>
-<p><strong>ChatGPT (developer mode)</strong> — Settings → Connectors → Add → MCP server URL <code>https://www.marian.coach/mcp</code></p>
-<p><strong>Microsoft 365 Copilot (via Copilot Studio)</strong> — open your agent → Tools → Add a tool → New tool → Model Context Protocol → Server URL <code>https://www.marian.coach/mcp</code>, authentication None → Add to agent. Streamable HTTP, the one transport Copilot Studio supports.</p>
-<p><strong>Perplexity (Pro/Enterprise)</strong> — profile → All settings → Connectors → Custom connector → Remote → MCP Server URL <code>https://www.marian.coach/mcp</code>, transport Streamable HTTP, authentication None.</p>
+<pre>{ "mcpServers": { "eng-leadership-toolkit": { "url": "${MCP_URL}" } } }</pre>
+<p><strong>ChatGPT (developer mode)</strong> — Settings → Connectors → Add → MCP server URL <code>${MCP_URL}</code></p>
+<p><strong>Microsoft 365 Copilot (via Copilot Studio)</strong> — open your agent → Tools → Add a tool → New tool → Model Context Protocol → Server URL <code>${MCP_URL}</code>, authentication None → Add to agent. Streamable HTTP, the one transport Copilot Studio supports.</p>
+<p><strong>Perplexity (Pro/Enterprise)</strong> — profile → All settings → Connectors → Custom connector → Remote → MCP Server URL <code>${MCP_URL}</code>, transport Streamable HTTP, authentication None.</p>
 
 <h2>For agent builders: REST API + OpenAPI</h2>
 <p>Building your own agent, workflow or product? Every tool is also a plain HTTP endpoint with the same logic. No key, no signup, CORS open.</p>
 <ul>
-<li>OpenAPI 3.1 spec: <a href="https://www.marian.coach/mcp/openapi.json">https://www.marian.coach/mcp/openapi.json</a> (import into ChatGPT Actions, n8n, Postman, LangChain or any OpenAPI client)</li>
-<li>Tool index: <a href="https://www.marian.coach/mcp/api">https://www.marian.coach/mcp/api</a></li>
+<li>OpenAPI 3.1 spec: <a href="${OPENAPI_URL}">${OPENAPI_URL}</a> (import into ChatGPT Actions, n8n, Postman, LangChain or any OpenAPI client)</li>
+<li>Tool index: <a href="${API_BASE}/tools">${API_BASE}/tools</a></li>
+<li>A2A endpoint: <code>${A2A_URL}</code> · developer hub: <a href="${DEV_HUB}">${DEV_HUB}</a></li>
 <li>A2A agent card: <a href="https://www.marian.coach/.well-known/agent-card.json">/.well-known/agent-card.json</a></li>
 </ul>
-<pre>curl -X POST https://www.marian.coach/mcp/api/calculate_developer_value \\
+<pre>curl -X POST ${API_BASE}/tools/calculate_developer_value \\
   -H 'content-type: application/json' -d '{"level":"senior"}'</pre>
 <p>Each response returns <code>data</code> (typed fields for code), <code>report_markdown</code> (a briefing to put in your agent's context; do not parse it) and <code>source</code>. Keep the source link when you show results to users.</p>
 

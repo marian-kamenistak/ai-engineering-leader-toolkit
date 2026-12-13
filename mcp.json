@@ -3,7 +3,7 @@
 	"mcpServers": {
 		"eng-leadership-toolkit": {
 			"type": "streamable-http",
-			"url": "https://www.marian.coach/mcp"
+			"url": "https://mcp.marian.coach/mcp"
 		}
 	}
 }

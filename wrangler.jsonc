@@ -1,6 +1,8 @@
 /**
  * eng-leadership-toolkit — remote MCP server for marian.coach
- * Served at https://www.marian.coach/mcp (apex-path convention, see /mcp-launch skill)
+ * MCP canonical: https://mcp.marian.coach/mcp (host convention 2026-11-30, /ai-mcp-launch Phase 3).
+ * REST canonical https://api.marian.coach/v1/toolkit, A2A https://api.marian.coach/a2a/toolkit.
+ * www.marian.coach/mcp, /mcp/api*, /mcp/openapi.json and /a2a* stay served as aliases.
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -12,6 +14,13 @@
 	"compatibility_date": "2026-09-04",
 	"compatibility_flags": ["nodejs_compat"],
 	"routes": [
+		// This Worker owns the whole mcp host (index at /, JSON 404s); the mentoring Worker owns the
+		// more specific mcp.marian.coach/mcp/mentoring* by most-specific-match, so /mcp/mentoring is not served here.
+		{ "pattern": "mcp.marian.coach/*", "zone_name": "marian.coach" },
+		// REST and A2A on the api host. Another Worker owns the api host catch-all and /v1/mentoring*.
+		{ "pattern": "api.marian.coach/v1/toolkit*", "zone_name": "marian.coach" },
+		{ "pattern": "api.marian.coach/a2a/toolkit*", "zone_name": "marian.coach" },
+		// Aliases (kept until their traffic is zero for 30 days).
 		{ "pattern": "www.marian.coach/mcp*", "zone_name": "marian.coach" },
 		{ "pattern": "marian.coach/mcp*", "zone_name": "marian.coach" },
 		// A2A v1.0. /mcp/mentoring* stays with the sibling Worker by most-specific-match;
@@ -19,26 +28,27 @@
 		{ "pattern": "www.marian.coach/a2a*", "zone_name": "marian.coach" },
 		{ "pattern": "marian.coach/a2a*", "zone_name": "marian.coach" },
 	],
+	// McpAgent (a Durable Object per session) was replaced by the stateless createMcpHandler
+	// on 2026-11-30; v2 drops the now-unused class.
 	"migrations": [
 		{
 			"new_sqlite_classes": ["EngLeadershipToolkit"],
 			"tag": "v1",
 		},
+		{
+			"deleted_classes": ["EngLeadershipToolkit"],
+			"tag": "v2",
+		},
 	],
-	"durable_objects": {
-		"bindings": [
-			{
-				"class_name": "EngLeadershipToolkit",
-				"name": "MCP_OBJECT",
-			},
-		],
-	},
 	"kv_namespaces": [
 		{
 			"binding": "MCP_SESSIONS",
 			"id": "f459fd36614740fcbe313953349d7776",
 		},
 	],
+	// REST read limit, 120 requests per minute per client IP (src/api.ts). namespace_id is
+	// account-scoped: ELC uses 1701/2001-2003, mentoring 3001/3002, this Worker 3101.
+	"ratelimits": [{ "name": "API_RATE", "namespace_id": "3101", "simple": { "limit": 120, "period": 60 } }],
 	"observability": {
 		"enabled": true,
 	},

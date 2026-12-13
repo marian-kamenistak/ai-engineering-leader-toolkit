@@ -45,24 +45,37 @@ jobs:
           checkout: 'false'
           pre-deploy: npm test && npm run cf-typegen && npm run type-check
 
-      - name: Smoke check — tools/list
+      - name: Smoke check — both protocol eras on the canonical URL and the www alias
         run: |
           set -euo pipefail
           sleep 5
-          url="https://www.marian.coach/mcp"
-          # McpAgent hosts require an mcp-session-id, minted by an initialize call, on
-          # every subsequent request — tools/list included.
-          headers=$(curl -sf -X POST "$url" \
-            -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci-smoke-check","version":"1.0"}}}' \
-            -D - -o /dev/null)
-          session=$(echo "$headers" | grep -i "^mcp-session-id:" | sed -E 's/^[^:]+: *//;s/\r//')
-          [ -n "$session" ] || { echo "::error::initialize did not return an mcp-session-id"; exit 1; }
-          resp=$(curl -sf -X POST "$url" \
-            -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-            -H "mcp-session-id: $session" \
-            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')
-          echo "$resp" | grep -q '"get_started"' || { echo "::error::tools/list missing get_started"; exit 1; }
+          META='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"ci-smoke-check","version":"1.0"}}'
+          for url in https://mcp.marian.coach/mcp https://www.marian.coach/mcp; do
+            # 2026-07-28: stateless, no session; discover then tools/list
+            curl -sf -X POST "$url" \
+              -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: server/discover' \
+              -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"server/discover\",\"params\":{$META}}" | grep -q 'eng-leadership-toolkit' \
+              || { echo "::error::$url server/discover failed"; exit 1; }
+            curl -sf -X POST "$url" \
+              -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/list' \
+              -d "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{$META}}" | grep -q '"get_started"' \
+              || { echo "::error::$url 2026-07-28 tools/list missing get_started"; exit 1; }
+            # legacy: initialize, then tools/list (no session id is minted; the server is stateless)
+            curl -sf -X POST "$url" \
+              -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -d '{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci-smoke-check","version":"1.0"}}}' | grep -q 'eng-leadership-toolkit' \
+              || { echo "::error::$url legacy initialize failed"; exit 1; }
+            curl -sf -X POST "$url" \
+              -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+              -d '{"jsonrpc":"2.0","id":4,"method":"tools/list"}' | grep -q '"get_started"' \
+              || { echo "::error::$url legacy tools/list missing get_started"; exit 1; }
+          done
+          curl -sf https://mcp.marian.coach/mcp/server-card | grep -q 'coach.marian/eng-leadership-toolkit' \
+            || { echo "::error::server card missing"; exit 1; }
+          curl -sf https://api.marian.coach/v1/toolkit/health | grep -q '"ok"' \
+            || { echo "::error::REST health failed"; exit 1; }
           echo "smoke check passed"
 
       - if: always()

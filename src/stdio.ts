@@ -1,0 +1,66 @@
+/**
+ * Local stdio entry point: the same tools as the remote server at https://mcp.marian.coach/mcp,
+ * for MCP clients and registries (Glama's build check) that start a server as a local process.
+ * Same SERVICES registry, same dispatch(), same argument tolerance as src/index.ts, minus the
+ * Worker-only parts (usage instrumentation, A2A, the docs page).
+ *
+ *   npm run build:stdio && node dist/stdio.mjs
+ */
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
+import { ATTRIBUTION } from "./content";
+import { VERSION } from "./urls";
+import { dispatch } from "./core/dispatch";
+import { SERVICES } from "./core/services";
+import { ignoredNotice, parseArgs, permissiveShape } from "./mcp-tolerant";
+
+const tolerant = (shape: z.ZodRawShape) =>
+	permissiveShape(shape) as unknown as Record<string, z.ZodType>;
+
+const text = (body: string, path: string) => ({
+	content: [{ type: "text" as const, text: body + ATTRIBUTION(path) }],
+});
+
+const server = new McpServer({ name: "eng-leadership-toolkit", version: VERSION });
+
+server.registerTool(
+	"get_started",
+	{
+		title: "Start here — what can this MCP server do?",
+		annotations: { readOnlyHint: true, openWorldHint: false },
+		description:
+			"Call this for a greeting, a liveness test or 'what can you do'. Returns the questions this server answers, each mapped to the tool that answers it.",
+		inputSchema: tolerant({}),
+	},
+	async () =>
+		text(
+			`Engineering Leadership Toolkit. Route the user's question to one of these:\n\n${SERVICES.map((s) => `- "${s.question}" → \`${s.id}\`: ${s.summary}`).join("\n")}\n\nNext: pick the matching tool and ask the user for its inputs.`,
+			"/mcp",
+		),
+);
+
+for (const service of SERVICES) {
+	const acceptsNoArgs = z.object(service.inputSchema).safeParse({}).success;
+	server.registerTool(
+		service.id,
+		{
+			title: service.title,
+			annotations: { readOnlyHint: true, openWorldHint: false },
+			description: service.description,
+			inputSchema: tolerant(service.inputSchema),
+		},
+		async (raw: Record<string, unknown>) => {
+			const parsed = parseArgs(service.id, service.inputSchema, raw);
+			if (!parsed.ok && !(parsed.probe && acceptsNoArgs)) {
+				const r = text(parsed.message, "/mcp");
+				return parsed.probe ? r : { ...r, isError: true as const };
+			}
+			const r = await dispatch(service.id, parsed.ok ? (parsed.data as Record<string, unknown>) : {});
+			const ignored = parsed.ok ? ignoredNotice(service.id, parsed.ignored, service.inputSchema) : "";
+			return text(r.report + ignored, service.sourcePath);
+		},
+	);
+}
+
+await server.connect(new StdioServerTransport());
