@@ -1,6 +1,6 @@
 {
 	"name": "ai-engineering-leader-toolkit",
-	"version": "1.9.0",
+	"version": "1.9.1",
 	"private": true,
 	"scripts": {
 		"predeploy": "bash \"$HOME/ai/_platform/secret-sync/sync-secrets.sh\" --name eng-leadership-toolkit",

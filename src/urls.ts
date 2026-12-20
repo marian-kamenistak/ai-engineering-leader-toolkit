@@ -21,7 +21,7 @@ export const DEV_HUB = `${SITE}/developers/`;
 
 /** The one version string: server/discover, the server card, the A2A card, the OpenAPI info
  *  and server.json all read it, so they cannot drift. Bump with server.json + package.json. */
-export const VERSION = "1.9.0";
+export const VERSION = "1.9.1";
 /** Official-registry name (server.json `name`). */
 export const REGISTRY_NAME = "coach.marian/eng-leadership-toolkit";
 export const REPOSITORY_URL = "https://github.com/marian-kamenistak/ai-engineering-leader-toolkit";

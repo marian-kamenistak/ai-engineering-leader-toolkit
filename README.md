@@ -14,10 +14,10 @@ Your AI already gets asked these. Now it can answer with first-party data from 3
 This is a remote MCP server. No install, no API key. One URL:
 
 ```
-https://mcp.marian.coach/mcp
+https://mcp.marian.coach/engineering-leadership-toolkit
 ```
 
-Speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025 `initialize` handshake on the same URL. Server card: [`mcp.marian.coach/mcp/server-card`](https://mcp.marian.coach/mcp/server-card). The old `www.marian.coach/mcp` keeps working as an alias.
+Speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025 `initialize` handshake on the same URL. Server card: [`mcp.marian.coach/engineering-leadership-toolkit/server-card`](https://mcp.marian.coach/engineering-leadership-toolkit/server-card). The old `www.marian.coach/mcp` keeps working as an alias.
 
 ## Tools
 
@@ -66,12 +66,12 @@ The business-case tool also has a plain JSON surface for the marian.coach pricin
 **Claude Code**
 
 ```bash
-claude mcp add -t http eng-leadership-toolkit https://mcp.marian.coach/mcp
+claude mcp add -t http eng-leadership-toolkit https://mcp.marian.coach/engineering-leadership-toolkit
 ```
 
 **Claude.ai / Claude Desktop**
 
-Settings > Connectors > Add custom connector > `https://mcp.marian.coach/mcp`
+Settings > Connectors > Add custom connector > `https://mcp.marian.coach/engineering-leadership-toolkit`
 
 **Cursor** (`.cursor/mcp.json`)
 
@@ -79,7 +79,7 @@ Settings > Connectors > Add custom connector > `https://mcp.marian.coach/mcp`
 {
 	"mcpServers": {
 		"eng-leadership-toolkit": {
-			"url": "https://mcp.marian.coach/mcp"
+			"url": "https://mcp.marian.coach/engineering-leadership-toolkit"
 		}
 	}
 }
@@ -87,9 +87,9 @@ Settings > Connectors > Add custom connector > `https://mcp.marian.coach/mcp`
 
 **ChatGPT**
 
-Settings > Connectors > Developer mode > Add server > `https://mcp.marian.coach/mcp`
+Settings > Connectors > Developer mode > Add server > `https://mcp.marian.coach/engineering-leadership-toolkit`
 
-Human-readable docs live at the same URL: open [mcp.marian.coach/mcp](https://mcp.marian.coach/mcp) in a browser.
+Human-readable docs live at the same URL: open [mcp.marian.coach/engineering-leadership-toolkit](https://mcp.marian.coach/engineering-leadership-toolkit) in a browser.
 
 ## Where the data comes from
 

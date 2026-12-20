@@ -5,7 +5,7 @@
 Remote, authless MCP server for the **mc** stream at `https://www.marian.coach/mcp`
 (npm name `ai-engineering-leader-toolkit`). 21 tools (11 from the mentoring data, 10 wave-1 tools each grounded in one published post, one file per tool in `src/tools/`; `search_marian_blog` reads `src/generated/blog-index.json`, rebuilt with `node scripts/build-blog-index.mjs` when the blog changes). The first eleven:
 =======
-Remote, authless MCP server for the **mc** stream at `https://mcp.marian.coach/mcp` (alias `www.marian.coach/mcp`; REST `api.marian.coach/v1/toolkit`, A2A `api.marian.coach/a2a/toolkit`)
+Remote, authless MCP server for the **mc** stream at `https://mcp.marian.coach/engineering-leadership-toolkit` (alias `www.marian.coach/mcp`; REST `api.marian.coach/v1/toolkit`, A2A `api.marian.coach/a2a/toolkit`)
 (npm name `ai-engineering-leader-toolkit`). Ten tools grounded in Marian's mentoring data:
 >>>>>>> origin/main
 `get_started` (routes a greeting/test/unclear message to the right tool below), salary
@@ -17,7 +17,7 @@ is the JSON surface for the marian.coach pricing wizard.
 - Cloudflare Worker, `createMcpHandler` from `agents/mcp/server` (`agents` 0.34.1 pinned, MCP SDK v2 `@modelcontextprotocol/server`), stateless, no Durable Object; serves MCP 2026-07-28 and 2025 `initialize` clients on one URL (`buildServer()` in `src/index.ts` is a fresh server per request)
 - TypeScript 6, zod 4, vitest, oxlint/oxfmt, `@posthog/mcp` + `posthog-node`
 - wrangler ^4.105, npm
-- Routes `mcp.marian.coach/*` (owns the mcp host; mentoring Worker owns `mcp.marian.coach/mcp/mentoring*`), `api.marian.coach/v1/toolkit*`, `api.marian.coach/a2a/toolkit*`, plus the `www.`/apex `/mcp*` and `/a2a*` aliases
+- Routes `mcp.marian.coach/*` (owns the mcp host; mentoring Worker owns `mcp.marian.coach/intro*`), `api.marian.coach/v1/toolkit*`, `api.marian.coach/a2a/toolkit*`, plus the `www.`/apex `/mcp*` and `/a2a*` aliases
 - REST in `src/api.ts` (OpenAPI 3.1.1 from `SERVICES`, RFC 9457 errors, `API_RATE` ratelimit binding); URLs and the one `VERSION` in `src/urls.ts`; server card `src/server-card.ts`
 - Cron `*/15 * * * *` uptime probe
 
@@ -45,7 +45,7 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 - [ ] `tools/list` POST to `https://www.marian.coach/mcp` returns 21 tools; GET returns 200 HTML docs
 - [ ] `GET https://www.marian.coach/mcp/business-case?lang=en` returns 200 JSON
 =======
-- [ ] `tools/list` POST to `https://mcp.marian.coach/mcp` (and the www alias) returns 11 tools in both protocol eras; GET returns 200 HTML docs
+- [ ] `tools/list` POST to `https://mcp.marian.coach/engineering-leadership-toolkit` (and the www alias) returns 11 tools in both protocol eras; GET returns 200 HTML docs
 - [ ] `GET https://mcp.marian.coach/mcp/business-case?lang=en` returns 200 JSON
 >>>>>>> origin/main
 - [ ] `wrangler tail --format json` for 60s: zero `console.error`, zero exceptions
