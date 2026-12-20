@@ -231,10 +231,11 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "estimate_coaching_cost",
 		title: "Coaching cost estimator — what should a coach cost?",
 		description:
-			"Fair market rate for coaching or mentoring in 2026, by coaching type, client role, coach territory, coach seniority, and engagement length. Returns a per-session range, program total, and red flags (too cheap / brand margin). Anchored to ICF Global Coaching Study 2025, Tandem Coach 2026 credential bands, and CEE market survey data. Same logic as the live calculator at marian.coach.",
-		tags: ["pricing", "coaching", "benchmarking"],
+			"Fair market rate for coaching or mentoring in 2026, by coaching type, client role, coach territory, coach seniority, and engagement length. Returns a per-session range, program total, and red flags (too cheap / brand margin). Anchored to ICF Global Coaching Study 2025, Tandem Coach 2026 credential bands, and CEE market survey data. With team_size it also compares two ways to mentor a team for a quarter: all human sessions, or an AI coach plus a shared pool of sessions. Same logic as the live calculator at marian.coach.",
+		tags: ["pricing", "coaching", "benchmarking", "ai-coach", "team"],
 		examples: [
 			"How much should a coach cost me?",
+			"What does mentoring for 18 engineering managers cost, with and without an AI coach?",
 			"A coach quoted me 600 EUR a session for exec coaching in Prague. Is that fair?",
 		],
 		question: "How much should a coach cost me?",
@@ -263,6 +264,20 @@ export const SERVICES: ServiceDefinition[] = [
 				.describe(
 					"Engagement length (default single-session) — longer commitments carry a 5-20% per-session discount",
 				),
+			team_size: z
+				.number()
+				.int()
+				.min(2)
+				.max(200)
+				.optional()
+				.describe("Number of leaders, when a company buys for a team. Adds the team comparison"),
+			human_share_pct: z
+				.number()
+				.int()
+				.min(5)
+				.max(100)
+				.optional()
+				.describe("Share of the questions that need a person, in percent. Default 30"),
 		},
 	},
 

@@ -64,12 +64,34 @@ const SCOPE: Record<CcScope, { sessions: number; discount: number; label: string
 
 const round10 = (n: number) => Math.round(n / 10) * 10;
 
+// Public prices at marian.coach (_mentoring/offers/catalog.yaml: first-quarter, ai_coach_seat). A pack holds six
+// sessions a quarter and includes the AI coach for one person.
+export const PACK_EUR = 1975;
+export const AI_SEAT_EUR = 49;
+
+/** A team for one quarter: everyone face to face, against an AI coach plus a shared pool of sessions. */
+export function teamCost(leaders: number, humanSharePct: number): string {
+	const eur = (n: number) => `${n.toLocaleString("en-US")} EUR`;
+	const packs = Math.min(leaders, Math.max(1, Math.ceil(Math.ceil((leaders * 6 * humanSharePct) / 100) / 6)));
+	const all = leaders * PACK_EUR;
+	const mixed = packs * PACK_EUR + (leaders - packs) * AI_SEAT_EUR * 3;
+	return [
+		`A team of ${leaders} for one quarter at marian.coach public prices, excl. VAT:`,
+		`- All face to face: ${leaders} packs of 6 sessions, ${eur(all)}`,
+		`- AI coach for everyday questions plus a shared pool of ${packs * 6} sessions: ${packs} packs + ${leaders - packs} AI coach seats at ${AI_SEAT_EUR} EUR a month, ${eur(mixed)}`,
+		`- Difference: ${eur(all - mixed)} (${Math.round((100 * (all - mixed)) / all)}%)`,
+		`It assumes ${humanSharePct}% of the questions need a person. 30% is Marian's own estimate from practice, not a measured share; raise it for teams in a crisis or a reorg.`,
+	].join("\n");
+}
+
 export function estimateCoachingCost(input: {
 	coaching_type: CcType;
 	client_role: CcRole;
 	territory: CcTerritory;
 	coach_seniority: CcCoachLevel;
 	scope?: CcScope;
+	team_size?: number;
+	human_share_pct?: number;
 }): string {
 	const band = COACH_BANDS[input.coach_seniority];
 	const t = TERRITORY[input.territory];
@@ -119,6 +141,8 @@ export function estimateCoachingCost(input: {
 		`Sources: ICF Global Coaching Study 2025 (234 USD/hr global avg, 297 NA), Tandem Coach 2026 credential bands, Czech market survey 2026 (CEE managers 120–245 EUR, C-level 180–330 EUR).`,
 		`One public reference point: engineering leadership mentoring at marian.coach runs 395 EUR per session; a quarter is 6 sessions for 1,975 EUR (5 paid + 1 free), 329 EUR effective, same rate company-sponsored.`,
 	);
+
+	if (input.team_size) lines.push(``, teamCost(input.team_size, input.human_share_pct ?? 30));
 
 	return lines.join("\n");
 }

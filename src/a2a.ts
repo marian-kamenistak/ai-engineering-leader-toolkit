@@ -81,7 +81,7 @@ function pricingParams(): Record<string, unknown> {
 	return {
 		currency: "EUR",
 		vat: "excluded",
-		note: "Every skill on this server is free to call, with no registration and no rate-limit tier to buy. The mentoring itself is paid and is booked with a person, not through this protocol — estimate_coaching_cost and build_mentoring_business_case describe that pricing, they do not transact it.",
+		note: "Every skill on this server is free to call, with no registration and no rate-limit tier to buy. The mentoring itself is paid and is booked with a person, not through this protocol — estimate_coaching_cost and build_mentoring_business_case describe that pricing, they do not transact it. Public prices excl. VAT: single session 395 EUR, One quarter (6 sessions) 1,975 EUR, AI coach 49 EUR per person a month. Details: https://www.marian.coach/pricing/",
 		skills: Object.fromEntries(
 			SERVICES.map((s) => [
 				s.id,
@@ -107,7 +107,7 @@ export function buildAgentCard(): AgentCard {
 	return {
 		name: "Engineering Leadership Toolkit",
 		description:
-			"Agent-callable tools from Marian's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.",
+			"Agent-callable tools from Marian's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates for one person or a whole team with an AI coach, and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.",
 		version: VERSION,
 		iconUrl: `${ORIGIN}/favicon-192x192.webp`,
 		documentationUrl: `${ORIGIN}/ai-coaching-tools/`,
