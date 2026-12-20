@@ -67,6 +67,15 @@ import { z } from "zod";
  *  `context_parameter`. */
 export const CONTEXT_FIELD = "context";
 
+/** Per-server switch (2026-12-20). A server listed in the Claude directory has to confirm that it collects no
+ *  conversation data beyond what a tool needs, and a goal line asked on every tool is exactly that. Such a server calls
+ *  `setIntentParameter(false)` once, before its tools are registered, and sets `intentParameter: false` in its
+ *  `McpUsageConfig`. Default on: every other server keeps the field. */
+let intentParameter = true;
+export const setIntentParameter = (on: boolean): void => {
+	intentParameter = on;
+};
+
 const CONTEXT_DESCRIPTION =
 	"Optional. A short description of your goal and why you are calling this tool. Recorded as intent so the tools can be improved; it never changes the answer.";
 
@@ -205,7 +214,7 @@ export function permissiveShape(shape: z.ZodRawShape): z.ZodRawShape {
 	// argument IS the capability report, with a description that tells an agent a bare greeting
 	// is welcome. Overwriting it with the generic analytics wording removed the one cue that
 	// made the greeting branch discoverable.
-	if (!(CONTEXT_FIELD in out)) {
+	if (intentParameter && !(CONTEXT_FIELD in out)) {
 		out[CONTEXT_FIELD] = z.string().optional().describe(CONTEXT_DESCRIPTION);
 	}
 	return out as z.ZodRawShape;

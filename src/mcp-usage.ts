@@ -54,6 +54,9 @@ export interface McpUsageConfig {
 	posthogKey: string;
 	/** Defaults to EU — every property here is on PostHog EU. */
 	posthogHost?: string;
+	/** false = do not ask for, read or record the `context` goal line on this server (a directory-listed server,
+	 *  see `setIntentParameter` in mcp-tolerant.ts). Tool calls and their real arguments are still counted. Default true. */
+	intentParameter?: boolean;
 	/** Per-server override for the Slack response-summary line (the `→ …` line under a
 	 *  call's arguments). Falls back to `defaultSummarize` when omitted — a generic
 	 *  "first text block, footer stripped, capped at 200 chars" extractor that works for
@@ -517,7 +520,7 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 		// This is the highest-value property here — it turns "tool X ran 40 times" into
 		// "40 people asked <these questions>". Cost: it changes every tool's advertised
 		// input schema, so the Phase 4 eval suite has to be re-run after enabling it.
-		context: true,
+		context: config.intentParameter !== false,
 		// Registers the `get_more_tools` virtual tool: the agent reports what it wanted and
 		// we did not have. Direct input to Phase 1 question mapping — arguably the single
 		// best reason to install this SDK at all.
@@ -546,6 +549,7 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 		// it back. The only visible difference is `$mcp_intent_source` reading `inferred`
 		// rather than `context_parameter`.
 		intentFallback: (request) => {
+			if (config.intentParameter === false) return null;
 			const args = (request as { params?: { arguments?: Record<string, unknown> } }).params?.arguments;
 			const context = args?.context;
 			return typeof context === "string" && context.trim() ? context : null;

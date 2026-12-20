@@ -98,6 +98,10 @@ describe("protocol: both eras on one endpoint", () => {
 });
 
 describe("tools/list", () => {
+	it("no tool asks for a context goal line (directory rule: no conversation data beyond what a tool needs)", async () => {
+		const { tools } = (await client.listTools()) as unknown as { tools: { name: string; inputSchema: { properties?: Record<string, unknown> } }[] };
+		for (const t of tools) expect(Object.keys(t.inputSchema.properties ?? {}), t.name).not.toContain("context");
+	});
 	it("every tool carries its title in annotations.title too (the directory form reads it there)", async () => {
 		const { tools } = (await client.listTools()) as unknown as { tools: { name: string; title?: string; annotations?: { title?: string; readOnlyHint?: boolean } }[] };
 		for (const t of tools) {

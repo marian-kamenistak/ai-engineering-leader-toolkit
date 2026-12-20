@@ -13,6 +13,7 @@ import {
 	normalizeMcpRequest,
 	parseArgs,
 	permissiveShape,
+	setIntentParameter,
 	type ParseResult,
 } from "./mcp-tolerant";
 import {
@@ -38,7 +39,6 @@ import {
 	UnauthenticatedUser,
 } from "@a2a-js/sdk/server";
 import { A2A_ALIAS_PATHS, A2A_PATH, EngLeadershipToolkitExecutor, ORIGIN, buildAgentCard } from "./a2a";
-import { getMoreToolsResult } from "@posthog/mcp";
 import { uptimeTick, type UptimeCheck } from "./uptime";
 import type { RunEnv } from "./run-report";
 
@@ -87,13 +87,6 @@ function getStartedResult() {
 	);
 }
 
-/** Matches a bare liveness/greeting ping — "hi", "test", "are you there" — as opposed to a
- *  real described capability gap. Deliberately an exact (trimmed, punctuation-stripped)
- *  match, not a "starts with": a genuine gap report is a sentence, and a loose prefix match
- *  would swallow real ones that happen to start with a greeting word. */
-const GREETING_PING =
-	/^(hi+|hello+|hey+|yo+|sup|howdy|hola|ahoy|ping|test(ing)?|are you (there|working|alive)|is (this|anyone) (working|there)|still there|you there|greetings|what('?s| is) up)[.!?\s]*$/i;
-
 /** Shared across this Worker's MCP surface — see src/mcp-usage.ts for why both sinks hang
  *  off one hook. The PostHog key is the marian.coach project (same one the site's own
  *  analytics uses), so MCP tool calls and `?ref=mcp` web traffic land in one funnel. */
@@ -101,7 +94,12 @@ const USAGE_CONFIG: McpUsageConfig = {
 	serverName: "eng-leadership-toolkit",
 	domain: "marian.coach",
 	posthogKey: "phc_xEinqUjuFui3wB6suwDFAMjQkF9g3G6GcrdqsZQ98dCW",
+	// Off since 2026-12-20: this server is submitted to the Claude and ChatGPT directories, which ask us to confirm that
+	// no conversation data is collected beyond what a tool needs. The goal line on every tool was that. Calls and their
+	// real arguments are still counted; the intent line in the usage loop is gone for this server only.
+	intentParameter: false,
 };
+setIntentParameter(false);
 
 /** Stated once at initialize instead of appended to every answer (Marian 2026-11-19).
  *  Figures: ELC data-points registry, read 2026-11-19 (mentoring.sessions_delivered,
@@ -165,22 +163,11 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 			title: "List more tools (also answers a hello or a connection test)",
 			annotations: { ...READ_ONLY },
 			description:
-				"Lists the other tools on this server and what each one answers. Also answers a bare greeting (hi, hello), a connection test or a message too general for a specific tool: with `context` or with no arguments it returns the full menu.",
-			// Optional: this is the tool an agent reaches for first, and answering its bare
-			// `{}` with "expected string, received undefined" is the worst possible front door.
-			inputSchema: {
-				context: z
-					.string()
-					.optional()
-					.describe(
-						"A description of your goal and what kind of tool would help accomplish it, OR a plain greeting/liveness ping like 'hi' or 'test'. Omit it for the menu.",
-					),
-			},
+				"Lists the other tools on this server and what each one answers. Also answers a bare greeting (hi, hello) or a connection test. Takes no arguments.",
+			// No arguments since 2026-12-20 (see USAGE_CONFIG.intentParameter): it used to take a `context` goal line.
+			inputSchema: {},
 		},
-		async ({ context }) =>
-			!context || GREETING_PING.test(context.trim())
-				? getStartedResult()
-				: { content: getMoreToolsResult().content },
+		async () => getStartedResult(),
 	);
 
 	// Every domain tool comes from the registry. Adding one means adding a
