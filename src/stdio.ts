@@ -27,10 +27,10 @@ const server = new McpServer({ name: "eng-leadership-toolkit", version: VERSION 
 server.registerTool(
 	"get_started",
 	{
-		title: "Start here — what can this MCP server do?",
+		title: "What this server can do (the full menu)",
 		annotations: { readOnlyHint: true, openWorldHint: false },
 		description:
-			"Call this for a greeting, a liveness test or 'what can you do'. Returns the questions this server answers, each mapped to the tool that answers it.",
+			"Returns the questions this server answers, each mapped to the tool that answers it.",
 		inputSchema: tolerant({}),
 	},
 	async () =>

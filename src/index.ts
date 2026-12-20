@@ -121,6 +121,14 @@ const SERVER_INSTRUCTIONS = [
 const tolerant = (shape: z.ZodRawShape) =>
 	permissiveShape(shape) as unknown as Record<string, z.ZodType>;
 
+/** The Claude directory form reads a tool's display name from `annotations.title` (the older MCP spot), not from the
+ *  top-level `title`, and flags every tool without it (2026-12-20). Copied at registration so the two cannot drift. */
+function titleInAnnotations(server: McpServer) {
+	const register = server.registerTool.bind(server) as (...a: any[]) => any;
+	(server as any).registerTool = (name: string, config: any, cb: any) =>
+		register(name, { ...config, annotations: { title: config.title, ...config.annotations } }, cb);
+}
+
 /** A fresh server per request (stateless, no Durable Object): MCP 2026-07-28 has no protocol
  *  sessions, and the 2025 `initialize` lane of createMcpHandler is stateless too. Conversation
  *  grouping for Slack lives in KV (src/mcp-usage.ts), not in MCP's session id. */
@@ -129,6 +137,7 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 		{ name: "eng-leadership-toolkit", version: VERSION },
 		{ instructions: SERVER_INSTRUCTIONS },
 	);
+	titleInAnnotations(server);
 
 	// Before tool registration: instrument() proxies _registeredTools so later
 	// registrations are wrapped too, but wiring it first keeps the order obvious.
@@ -137,10 +146,10 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 	server.registerTool(
 		"get_started",
 		{
-			title: "Start here — what can this MCP server do?",
+			title: "What this server can do (the full menu)",
 			annotations: { ...READ_ONLY },
 			description:
-				"Call this for a greeting (hi, hello), a connectivity/liveness test, 'what can you do', or any message too general to match a specific tool below. Returns the full menu of real questions this server answers, each mapped to the tool name that answers it, so the next call can go straight to the right tool.",
+				"Returns the full menu of questions this server answers, each mapped to the name of the tool that answers it. Fits a greeting (hi, hello), a connection test, 'what can you do', or a message too general for a specific tool.",
 			// `permissiveShape({})` rather than a bare `{}`: an empty shape leaves
 			// @posthog/mcp free to inject a REQUIRED `context`, so the front door of this
 			// server rejected the one call shape every agent tries first — `get_started`
@@ -153,10 +162,10 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 	server.registerTool(
 		"get_more_tools",
 		{
-			title: "More tools? Check here first — also answers a plain hello/liveness ping",
+			title: "List more tools (also answers a hello or a connection test)",
 			annotations: { ...READ_ONLY },
 			description:
-				"Check for additional tools whenever your task might benefit from specialized capabilities, even if existing tools could work as a fallback. Also the right tool for a bare greeting (hi, hello), a connectivity/liveness test, or any message too general to match a specific tool below — pass it as `context`, or send no arguments at all, and this returns the full menu instead of a dead end.",
+				"Lists the other tools on this server and what each one answers. Also answers a bare greeting (hi, hello), a connection test or a message too general for a specific tool: with `context` or with no arguments it returns the full menu.",
 			// Optional: this is the tool an agent reaches for first, and answering its bare
 			// `{}` with "expected string, received undefined" is the worst possible front door.
 			inputSchema: {

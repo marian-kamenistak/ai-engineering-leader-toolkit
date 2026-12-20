@@ -98,6 +98,14 @@ describe("protocol: both eras on one endpoint", () => {
 });
 
 describe("tools/list", () => {
+	it("every tool carries its title in annotations.title too (the directory form reads it there)", async () => {
+		const { tools } = (await client.listTools()) as unknown as { tools: { name: string; title?: string; annotations?: { title?: string; readOnlyHint?: boolean } }[] };
+		for (const t of tools) {
+			expect(t.title, t.name).toBeTruthy();
+			expect(t.annotations?.title, t.name).toBe(t.title);
+			expect(typeof t.annotations?.readOnlyHint, t.name).toBe("boolean");
+		}
+	});
 	it("advertises the same twenty-one tools, every field optional", async () => {
 		const { tools } = await client.listTools();
 		expect(tools.map((t) => t.name)).toEqual([
