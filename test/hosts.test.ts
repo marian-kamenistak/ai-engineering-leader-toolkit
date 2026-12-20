@@ -11,13 +11,13 @@ const get = (url: string, headers: Record<string, string> = {}, method = "GET") 
 	worker.fetch(new Request(url, { method, headers }), {} as Env, ctx);
 
 describe("mcp host", () => {
-	it("serves an index of both servers, HTML and JSON", async () => {
+	it("serves an index of all three servers, HTML and JSON", async () => {
 		const html = await get("https://mcp.marian.coach/", { accept: "*/*" });
 		expect(html.status).toBe(200);
 		expect(await html.text()).toContain("https://mcp.marian.coach/mcp/mentoring");
 		const json = await get("https://mcp.marian.coach/", { accept: "application/json" });
 		const body = (await json.json()) as { servers: { url: string }[]; docs: string };
-		expect(body.servers.map((s) => s.url)).toEqual(["https://mcp.marian.coach/mcp", "https://mcp.marian.coach/mcp/mentoring"]);
+		expect(body.servers.map((s) => s.url)).toEqual(["https://mcp.marian.coach/mcp", "https://mcp.marian.coach/mcp/mentoring", "https://mcp.marian.coach/companion"]);
 		expect(body.docs).toBe("https://www.marian.coach/developers/");
 	});
 
