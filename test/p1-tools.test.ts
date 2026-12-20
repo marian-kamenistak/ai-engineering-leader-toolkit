@@ -36,7 +36,7 @@ describe("every wave-1 briefing", () => {
 		],
 		[
 			"sort_team_ai_adoption",
-			{ people: { A: ["rumors", "invisible-work"], B: ["not-there-yet"] } },
+			{ team: [["rumors", "invisible-work"], ["not-there-yet"]] },
 		],
 		["plan_ai_transformation", { reports_vanity_metrics: true, has_contract: false }],
 		["search_marian_blog", { query: "fire underperformer" }],
@@ -253,32 +253,33 @@ describe("rate_team_delivery_health", () => {
 });
 
 describe("sort_team_ai_adoption", () => {
-	it("sorts by behaviour: two red signs is red, one is orange on watch, arguing openly is a skeptic", async () => {
+	it("counts by behaviour, without names: two red signs is red, one is orange on watch, arguing openly is a skeptic", async () => {
 		const r = await run("sort_team_ai_adoption", {
-			people: {
-				Ana: ["uses-tools-and-delivers"],
-				Bo: ["rumors", "invisible-work"],
-				Cy: ["fear-as-weapon"],
-				Di: ["argues-openly"],
-			},
+			team: [["uses-tools-and-delivers"], ["rumors", "invisible-work"], ["fear-as-weapon"], ["argues-openly"]],
 		});
-		expect(r).toContain("- Red (Bo)");
-		expect(r).toContain("- Orange (Cy)");
-		expect(r).toContain("- Skeptics (Di)");
-		expect(r).toContain("- Green (Ana)");
+		expect(r).toContain("- Red (1 person)");
+		expect(r).toContain("- Orange (1 person)");
+		expect(r).toContain("On watch for one red sign: 1 for fear as a weapon.");
+		expect(r).toContain("- Skeptics (1 person)");
+		expect(r).toContain("- Green (1 person)");
 		const calm = await run("sort_team_ai_adoption", {
-			people: { A: ["uses-tools-and-delivers"], B: ["uses-tools-and-delivers"] },
+			team: [["uses-tools-and-delivers"], ["uses-tools-and-delivers"]],
 		});
 		expect(calm).not.toContain("- Red");
 		expect(calm).toMatch(/^No reds and no oranges/);
 	});
 
+	it("takes no names: the schema has no per-person key and the old named input is refused", async () => {
+		const { sortTeamAiAdoption } = await import("../src/tools/sort-team-ai-adoption");
+		expect(Object.keys(sortTeamAiAdoption.service.inputSchema)).toContain("team");
+		expect(Object.keys(sortTeamAiAdoption.service.inputSchema)).not.toContain("people");
+		await expect(run("sort_team_ai_adoption", { people: { Bo: ["rumors", "invisible-work"] } })).rejects.toThrow(/team/);
+	});
+
 	it("adds the Czech Labour Code steps only for czechia", async () => {
-		const people = { Bo: ["rumors", "invisible-work"] };
-		expect(await run("sort_team_ai_adoption", { people, country: "czechia" })).toContain(
-			"§ 52 f",
-		);
-		expect(await run("sort_team_ai_adoption", { people })).not.toContain("§ 52 f");
+		const team = [["rumors", "invisible-work"]];
+		expect(await run("sort_team_ai_adoption", { team, country: "czechia" })).toContain("§ 52 f");
+		expect(await run("sort_team_ai_adoption", { team })).not.toContain("§ 52 f");
 	});
 });
 

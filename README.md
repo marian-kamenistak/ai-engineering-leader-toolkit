@@ -39,7 +39,7 @@ Speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025 `initialize` h
 | `plan_new_team_first_90_days` | I'm taking over a team, what's my 90-day plan? Week-by-week 30-60-90 plan, dated, adapted to the state of the team |
 | `assess_vp_engineering_readiness` | Am I ready for VP Engineering? Scores the three EM-to-VPE gaps and the five conversations before saying yes |
 | `rate_team_delivery_health` | Is my team healthy, and is AI helping delivery? Five metrics against Marian's thresholds, the bottleneck named, off-roadmap work flagged |
-| `sort_team_ai_adoption` | Who on my team resists AI, and what do I do? Green / orange / red by behaviour (10 red signs), one move per colour |
+| `sort_team_ai_adoption` | How much of my team resists AI, and what do I do? Counts green / orange / red by behaviour (10 red signs), no names, one move per colour |
 | `plan_ai_transformation` | Where is my org on AI maturity, and what's next? Level 1-5 with two KPIs each, and what is left of the six-month plan |
 | `search_marian_blog` | What does Marian say about X? Top 5 ranked passages from the public blog with URLs, steering to the matching tool |
 

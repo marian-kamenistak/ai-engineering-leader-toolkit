@@ -276,19 +276,19 @@ export const TLR_VERDICTS: Record<
 		title: "Ready now.",
 		body: "You are already doing parts of the job, the appetite is real, and a seat exists. That combination does not last: make the ask explicit before someone less ready and more vocal does. 52% of the leaders I mentor started exactly here, usually promoted for engineering skill and left alone with the people part. Do not skip your two gaps below, they are the part nobody will warn you about.",
 		nextSteps:
-			"Next steps: make the ask, then read the 30-60-90-day guide (https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/) before day one. When the people part gets real, that is what 1:1 mentoring for new leads and EMs is for: https://www.marian.coach/engineering-manager-mentor/ — the intro session is free.",
+			"Next steps: make the ask, then read the 30-60-90-day guide (https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/) before day one.",
 	},
 	months: {
 		title: "6 to 12 months out.",
 		body: "The direction is right, some muscles are not there yet, and that is the normal state before a first lead role. The difference between drifting into the title and walking into it is closing the two gaps below on purpose. Do the two moves, then re-take this test in a quarter.",
 		nextSteps:
-			"Next steps: the team lead role guide (https://www.marian.coach/blog/team-lead-role-vs-tech-lead-vs-engineering-manager/) shows what the three versions of the job actually own, and the 30-60-90-day guide (https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/) shows what is coming. Want the gaps closed with someone who has watched this transition 300+ times? https://www.marian.coach/engineering-manager-mentor/",
+			"Next steps: the team lead role guide (https://www.marian.coach/blog/team-lead-role-vs-tech-lead-vs-engineering-manager/) shows what the three versions of the job actually own, and the 30-60-90-day guide (https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/) shows what is coming.",
 	},
 	ic: {
 		title: "Stay IC. And that is fine.",
 		body: "This is a track verdict, not a failure grade. Your answers say the people work would cost you more than it gives you, or the reason for wanting the title would not survive the first bad quarter. The senior IC track multiplies through influence instead of authority, and it pays. The worst outcome this test can prevent is you leading a team you never wanted to lead.",
 		nextSteps:
-			"Next steps: read what a staff engineer role is all about (https://www.marian.coach/blog/what-a-staff-engineer-role-is-all-about/) for the track you are choosing on purpose, and the team lead role guide (https://www.marian.coach/blog/team-lead-role-vs-tech-lead-vs-engineering-manager/) to know exactly what you are turning down. Weighing the two tracks live is a classic first mentoring session topic: https://www.marian.coach/engineering-manager-mentor/",
+			"Next steps: read what a staff engineer role is all about (https://www.marian.coach/blog/what-a-staff-engineer-role-is-all-about/) for the track you are choosing on purpose, and the team lead role guide (https://www.marian.coach/blog/team-lead-role-vs-tech-lead-vs-engineering-manager/) to know exactly what you are turning down.",
 	},
 };
 

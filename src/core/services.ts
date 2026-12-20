@@ -35,14 +35,14 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "calculate_developer_value",
 		title: "Developer value & salary calculator",
 		description:
-			"Assess a software developer's market value: score 15 skills across 5 pillars (core craft, systems & judgment, impact & ownership, collaboration & influence, AI leverage), get a weighted total score, seniority level, and a 2026 Western-Europe gross salary estimate. Same logic as the live calculator at marian.coach. Unscored skills default to the level's baseline.",
+			"A self-assessment of your own market value as a software developer: you score 15 skills across 5 pillars (core craft, systems & judgment, impact & ownership, collaboration & influence, AI leverage), get a weighted total score, seniority level, and a 2026 Western-Europe gross salary estimate. Same logic as the live calculator at marian.coach. Unscored skills default to the level's baseline.",
 		tags: ["salary", "career", "developer", "benchmarking"],
 		examples: [
-			"What is this developer worth on the market?",
+			"What am I worth on the market as a developer?",
 			"Is a senior engineer on 75k EUR underpaid in the Netherlands?",
 			"Score me as a staff engineer and tell me what I should be earning.",
 		],
-		question: "What is this developer worth on the market?",
+		question: "What am I worth on the market as a developer?",
 		summary:
 			"Scores 15 skills across 5 pillars, returns level + 2026 Western-Europe salary estimate",
 		kind: "judgment",
@@ -66,14 +66,14 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "calculate_engineering_manager_value",
 		title: "Engineering manager value & salary calculator",
 		description:
-			"Assess an engineering leader's market value: score 15 leadership skills across 5 pillars (people & talent, delivery & execution, technical direction, stakeholder influence, AI leverage), weighted by current level, get a total score, a level from Team Lead to Director/VP of Engineering, and a 2026 Western-Europe gross salary estimate. Same logic as the live EM salary calculator at marian.coach. Unscored skills default to the level's baseline.",
+			"A self-assessment of your own market value as an engineering leader: you score 15 leadership skills across 5 pillars (people & talent, delivery & execution, technical direction, stakeholder influence, AI leverage), weighted by current level, get a total score, a level from Team Lead to Director/VP of Engineering, and a 2026 Western-Europe gross salary estimate. Same logic as the live EM salary calculator at marian.coach. Unscored skills default to the level's baseline.",
 		tags: ["salary", "career", "engineering-management", "benchmarking"],
 		examples: [
-			"What is this engineering manager worth on the market?",
+			"What am I worth on the market as an engineering manager?",
 			"I run three teams as a senior EM in Berlin. What should I be paid?",
 			"How much more is a Director worth than an EM?",
 		],
-		question: "What is this engineering manager worth on the market?",
+		question: "What am I worth on the market as an engineering manager?",
 		summary:
 			"Scores 15 leadership skills across 5 pillars, weighted by level, returns Team Lead → Director/VP level + 2026 Western-Europe salary estimate",
 		kind: "judgment",
@@ -103,13 +103,13 @@ export const SERVICES: ServiceDefinition[] = [
 
 	{
 		id: "assess_team_lead_readiness",
-		title: "Team lead readiness test — should this engineer become a team lead?",
+		title: "Team lead readiness test: should I become a team lead?",
 		description:
 			'Answers "should I become a team lead?" with the same 17-question test as the live tool at marian.coach: 6 dimensions (people appetite, letting go of code, ownership beyond your tickets, translation & saying no, motivation, org reality), a straight verdict — ready now / 6-12 months out / stay IC (and that\'s fine) — plus the top-2 gap dimensions with one concrete move each. Call without answers to get the questionnaire; call with all 17 answers to get the verdict. Built from 3,662 1:1 leadership sessions.',
 		tags: ["career", "team-lead", "assessment", "promotion"],
 		examples: [
 			"Should I become a team lead — or stay IC?",
-			"My best engineer wants to manage. Is she ready?",
+			"I was offered the team lead role. Am I ready?",
 			"Give me the team lead readiness questionnaire.",
 		],
 		question: "Should I become a team lead — or stay IC?",

@@ -94,7 +94,7 @@ const EXAMPLE_INPUT: Record<string, Record<string, unknown>> = {
 	plan_new_team_first_90_days: { people_problem: true, delivery_stalled: true, no_mentor: true },
 	assess_vp_engineering_readiness: { offer_in_hand: true, strategy_understood: true },
 	rate_team_delivery_health: { roadmap_pct: 40, sprint_completion_pct: 60, epic_cycle_weeks: 9 },
-	sort_team_ai_adoption: { people: { A: ["rumors", "invisible-work"], B: ["not-there-yet"] } },
+	sort_team_ai_adoption: { team: [["rumors", "invisible-work"], ["not-there-yet"]] },
 	plan_ai_transformation: { reports_vanity_metrics: true, has_contract: false },
 	search_marian_blog: { query: "fire underperformer" },
 };

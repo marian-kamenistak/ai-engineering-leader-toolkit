@@ -26,12 +26,12 @@ const SUCCESS_EXAMPLES = [
 export const decideFireFixOrInvest: ToolModule = {
 	service: {
 		id: "decide_fire_fix_or_invest",
-		title: "Fire, fix or invest: decide on one struggling person",
+		title: "Fire, fix or invest: a decision aid for one hard case",
 		description:
-			"Answers 'should I fire, fix or invest in this person?' with Marian's three performance criteria: is the person toxic, do they take 60%+ of your time, and is it a fixable communication or technical gap. Returns a verdict (fire, lean fire, fix, invest), warns when an improvement plan is the wrong tool (about 70% fail, in Marian's experience), and gives either exit steps or a written definition of success to hand over. Computed from your inputs, no model call.",
+			"Answers 'should I fire, fix or invest in this person?' with Marian's three performance criteria: is the person toxic, do they take 60%+ of your time, and is it a fixable communication or technical gap. Returns a verdict (fire, lean fire, fix, invest), warns when an improvement plan is the wrong tool (about 70% fail, in Marian's experience), and gives either exit steps or a written definition of success to hand over. A one-off decision aid from the manager's own answers: it takes no name, keeps no score and compares nobody. Computed from your inputs, no model call.",
 		tags: ["performance", "management", "underperformance", "firing"],
 		examples: [
-			"Should I fire this developer or give them another three months?",
+			"Should I let someone go or give them another three months?",
 			"One engineer takes most of my week and the team is slipping. What now?",
 			"Is a performance improvement plan worth it for someone who resists feedback?",
 		],

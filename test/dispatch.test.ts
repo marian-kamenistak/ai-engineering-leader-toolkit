@@ -144,7 +144,7 @@ describe("every service answers its own declared schema", () => {
 		plan_new_team_first_90_days: {},
 		assess_vp_engineering_readiness: { offer_in_hand: true },
 		rate_team_delivery_health: { roadmap_pct: 50, sprint_completion_pct: 80 },
-		sort_team_ai_adoption: { people: { Ana: ["uses-tools-and-delivers"] } },
+		sort_team_ai_adoption: { team: [["uses-tools-and-delivers"]] },
 		plan_ai_transformation: {},
 		search_marian_blog: { query: "first 90 days" },
 	};
