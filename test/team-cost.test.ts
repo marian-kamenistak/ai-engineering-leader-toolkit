@@ -4,7 +4,7 @@ import { estimateCoachingCost, teamCost } from "../src/coaching-cost";
 describe("team cost", () => {
 	it("18 leaders, 30% human: the numbers on /pricing/", () => {
 		const t = teamCost(18, 30);
-		for (const n of ["35,550 EUR", "13,614 EUR", "21,936 EUR (62%)", "36 sessions"]) expect(t).toContain(n);
+		for (const n of ["35,550 EUR", "13,002 EUR", "22,548 EUR (63%)", "36 sessions"]) expect(t).toContain(n);
 	});
 	it("100% human costs the same as all face to face", () => expect(teamCost(18, 100)).toContain("Difference: 0 EUR (0%)"));
 	it("is added only when a team size is given", () => {

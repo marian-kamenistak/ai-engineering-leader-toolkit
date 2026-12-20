@@ -67,7 +67,7 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
 // Public prices at marian.coach (_mentoring/offers/catalog.yaml: first-quarter, ai_coach_seat). A pack holds six
 // sessions a quarter and includes the AI coach for one person.
 export const PACK_EUR = 1975;
-export const AI_SEAT_EUR = 49;
+export const AI_SEAT_EUR = 32;
 
 /** A team for one quarter: everyone face to face, against an AI coach plus a shared pool of sessions. */
 export function teamCost(leaders: number, humanSharePct: number): string {

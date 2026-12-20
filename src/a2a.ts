@@ -81,7 +81,7 @@ function pricingParams(): Record<string, unknown> {
 	return {
 		currency: "EUR",
 		vat: "excluded",
-		note: "Every skill on this server is free to call, with no registration and no rate-limit tier to buy. The mentoring itself is paid and is booked with a person, not through this protocol — estimate_coaching_cost and build_mentoring_business_case describe that pricing, they do not transact it. Public prices excl. VAT: single session 395 EUR, One quarter (6 sessions) 1,975 EUR, AI coach 49 EUR per person a month. Details: https://www.marian.coach/pricing/",
+		note: "Every skill on this server is free to call, with no registration and no rate-limit tier to buy. The mentoring itself is paid and is booked with a person, not through this protocol — estimate_coaching_cost and build_mentoring_business_case describe that pricing, they do not transact it. Public prices excl. VAT: single session 395 EUR, One quarter (6 sessions) 1,975 EUR, AI coach 32 EUR per person a month. Details: https://www.marian.coach/pricing/",
 		skills: Object.fromEntries(
 			SERVICES.map((s) => [
 				s.id,
