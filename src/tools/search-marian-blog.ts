@@ -233,7 +233,7 @@ export const searchMarianBlog: ToolModule = {
 
 		const lines = hits.map((h, i) => {
 			const p = IDX.posts[h.post];
-			return `${i + 1}. ${p.title}${h.heading ? ` > ${h.heading}` : ""}\n   ${snippet(h.text, terms, i < 2 ? 900 : 220)}\n   ${p.url}?ref=mcp`;
+			return `${i + 1}. ${p.title}${h.heading ? ` > ${h.heading}` : ""}\n   ${snippet(h.text, terms, i < 2 ? 600 : 160)}\n   ${p.url}?ref=mcp`;
 		});
 
 		const distinct = new Set(hits.map((h) => h.post)).size;
