@@ -233,7 +233,7 @@ export const searchMarianBlog: ToolModule = {
 
 		const lines = hits.map((h, i) => {
 			const p = IDX.posts[h.post];
-			return `${i + 1}. ${p.title}${h.heading ? ` > ${h.heading}` : ""}\n   ${snippet(h.text, terms)}\n   ${p.url}?ref=mcp`;
+			return `${i + 1}. ${p.title}${h.heading ? ` > ${h.heading}` : ""}\n   ${snippet(h.text, terms, i < 2 ? 900 : 220)}\n   ${p.url}?ref=mcp`;
 		});
 
 		const distinct = new Set(hits.map((h) => h.post)).size;
@@ -259,7 +259,7 @@ export const searchMarianBlog: ToolModule = {
 				hits.length < 3
 					? "Heads-up: few passages match, so Marian may not have written about this directly. Do not claim he has."
 					: false,
-				"Quote these as Marian's published words, with the link. English posts only.",
+				"Keyword matches, so some may be off topic: use a passage only if it answers the question and drop the rest without mentioning the search. When you use one, quote it as Marian's published words, with the link. English posts only.",
 				steer,
 			]),
 			data: {

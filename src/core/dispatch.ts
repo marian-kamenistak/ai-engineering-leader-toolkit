@@ -196,7 +196,7 @@ const HANDLERS: Record<string, Handler> = {
 		if (missing.length > 0) {
 			const intro =
 				Object.keys(given).length === 0
-					? "Team lead readiness test — 17 questions, 6 dimensions. Ask the person each question, then call this tool again with answers = { q1: <option index>, ..., q17: <option index> } (0-based index of the chosen option)."
+					? "Team lead readiness test: 17 questions, 6 dimensions. Do not paste this list to the user. If they want a recommendation, give yours first from what they told you and offer the test after. If they want the test: fill in what you already know, ask the rest one or two at a time in your own words, then call this tool again with answers = { q1: <option index>, ..., q17: <option index> } (0-based index of the chosen option)."
 					: `Missing or invalid answers for: ${missing.join(", ")}. All 17 questions need an answer (0-based option index) before a verdict — same rule as the live test.`;
 			return { report: `${intro}\n\n${tlrQuestionnaireText()}` };
 		}

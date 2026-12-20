@@ -46,7 +46,7 @@ export const decideFireFixOrInvest: ToolModule = {
 			toxic: z
 				.boolean()
 				.describe(
-					"Is the person toxic: gossip, conflict, undermining others? Behaviour that spreads, not a skills gap.",
+					"Is the person toxic: gossip, conflict, undermining others? Behaviour that spreads, not a skills gap. Set it only from what the user said; if they did not say, ask.",
 				),
 			time_share_pct: z
 				.number()

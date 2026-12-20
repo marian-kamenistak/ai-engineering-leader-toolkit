@@ -55,7 +55,9 @@ export function renderValueBriefing(i: ValueBriefingInput): string {
 	const weakW = i.weights[weakest.cat];
 
 	const out: string[] = [
-		`${i.result.levelLabel}: score ${i.result.totalScore}/10, about ${eur(i.result.salaryEur)}/year gross (Western Europe, 2026). Level entered: ${i.levelEntered}.${i.extraLine ?? ""}`,
+		noScores
+			? `No personal estimate yet: no skill was scored. Reference only, the ${i.levelEntered} default in this model is about ${eur(i.result.salaryEur)}/year gross in Western Europe (2026); Central and Eastern Europe usually pays less. Do not present it as what this person is worth.${i.extraLine ?? ""}`
+			: `${i.result.levelLabel}: score ${i.result.totalScore}/10, about ${eur(i.result.salaryEur)}/year gross (Western Europe, 2026). Level entered: ${i.levelEntered}.${i.extraLine ?? ""}`,
 		i.pillars
 			.map(
 				(p) =>

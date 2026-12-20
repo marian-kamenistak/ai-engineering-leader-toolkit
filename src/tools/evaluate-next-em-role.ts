@@ -48,6 +48,9 @@ const ASK: Record<string, string> = {
 		"How international is the team, and is English-first work or relocation part of the role?",
 };
 
+/** Below this many answers a "Go" is noise (tester got "1 of 1", 2026-12-20). */
+const MIN_ANSWERED = 5;
+
 export const evaluateNextEmRole: ToolModule = {
 	service: {
 		id: "evaluate_next_em_role",
@@ -194,7 +197,10 @@ export const evaluateNextEmRole: ToolModule = {
 
 		let verdict: string;
 		let key: string;
-		if (sure === false || reason === "had-enough") {
+		if (sure !== false && reason !== "had-enough" && mismatches.length === 0 && scored.length < MIN_ANSWERED) {
+			key = "not-enough";
+			verdict = `No verdict yet: ${scored.length} of 10 questions ${scored.length === 1 ? "has" : "have"} an answer. Ask for the facts below first, or give your own view without calling it a score.`;
+		} else if (sure === false || reason === "had-enough") {
 			key = "wait";
 			verdict =
 				'Wait. If you are not sure you will feel the same way tomorrow morning, or the only reason is "I\'ve had enough", do not move yet.';
@@ -246,7 +252,7 @@ export const evaluateNextEmRole: ToolModule = {
 		return {
 			report: sections([
 				verdict,
-				`Score: ${good} of ${scored.length} answered questions point the right way.`,
+				key !== "not-enough" && `Score: ${good} of ${scored.length} answered questions point the right way.`,
 				flags.length ? `Red flags: ${flags.join("; ")}.` : false,
 				asks.length
 					? `Ask before you sign:\n${asks.map((q) => `- ${q}`).join("\n")}`
