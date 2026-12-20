@@ -110,13 +110,13 @@ Review time varies with queue volume. The rejection causes that could bite: desc
 not match behaviour (watch B — declare the writes), generic error responses, and missing tool
 annotations, which are now fixed on both servers.
 
-## Server C — Marian AI coach
+## Server C — Marian AI Coach
 
 Submit **last**. It is the only one with sign-in, and it is by invitation or 32 EUR a month, so a
 reviewer cannot use it without an account.
 
 - Server URL: `https://mcp.marian.coach/ai-companion` · streamable HTTP · OAuth 2.1 (authorization server `https://www.marian.coach`, dynamic client registration, PKCE)
-- Server name: `Marian AI coach` · slug `marian-ai-coach` — **permanent**
+- Server name: `Marian AI Coach` · slug `marian-ai-coach` — **permanent**
 - Documentation URL: `https://www.marian.coach/ai-coach/` · sign-in doc `https://www.marian.coach/auth.md`
 - Privacy policy: `https://www.marian.coach/privacy-policy/` · Support: `marian@engineeringleaders.io`
 - Icon: `https://www.marian.coach/images/brand/ai-coach-icon.png` (512 px), small `ai-coach-icon-small.png` (180 px, 9.4 KB)

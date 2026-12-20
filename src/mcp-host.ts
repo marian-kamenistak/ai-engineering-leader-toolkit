@@ -25,7 +25,7 @@ const SERVERS = [
 	{
 		// Served by the mc-companion Worker (route mcp.marian.coach/ai-companion*), listed here so the index is complete.
 		id: "marian-ai-coach",
-		name: "Marian AI coach",
+		name: "Marian AI Coach",
 		description: "Personal AI coach for engineering leaders: reviews answers with Marian's method, keeps goals, prepares sessions. OAuth sign-in, by invitation or 32 EUR a month.",
 		url: COACH_MCP_URL,
 		server_card: "https://www.marian.coach/.well-known/mcp/ai-coach/server-card.json",
@@ -51,7 +51,7 @@ export function mcpIndexHtml(): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>marian.coach MCP servers</title>
-<meta name="description" content="Remote MCP servers from marian.coach: the Engineering Leadership Toolkit, Mentoring with Marian and Marian AI coach.">
+<meta name="description" content="Remote MCP servers from marian.coach: the Engineering Leadership Toolkit, Mentoring with Marian and Marian AI Coach.">
 <link rel="canonical" href="${MCP_ORIGIN}/">
 <style>body{font:16px/1.6 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem;color:#1a1a1a}code,pre{background:#f4f4f4;border-radius:4px}code{padding:.1em .35em}pre{padding:.7em 1em;overflow-x:auto}li{margin:1.2rem 0}a{color:#0b5fa5}</style>
 </head>
