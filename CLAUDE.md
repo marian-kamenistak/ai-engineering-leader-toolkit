@@ -55,3 +55,12 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 ## Gotchas
 - Numbers in tool copy (3,662 1:1 leadership sessions, 317 leaders) must match the data-points registry.
 - Run reports (automation-visibility R-W, 2026-10-26; v2 operating standard 2026-11-14): the cron (`src/uptime.ts`) reads the control-room pause flag first, then posts a live v2 run (start, a step per check, end with iterations and the deploy version, `src/run-report.ts` over automation-kit v1.1.1) through the `CONTROL_ROOM` service binding (secret `CONTROL_ROOM_TOKEN`, `.op-secrets`): failures, plus one success a day (first tick after 00:00 UTC). control-room pages a failure once; the Slack webhook is only the fallback when the report could not be delivered. Test: `wrangler deploy --var REPORT_JOB_ID:zz-<name>` reports every tick; redeploy without it.
+
+## Claude directory review (submitted 2026-12-20): keep these stable
+The server is submitted to the Claude Connectors Directory on the address `https://mcp.marian.coach/mcp` (the alias; the form held a stale capture for the long address). Until the review is through, and for as long as it is listed:
+- `/mcp` must keep serving the same server. Do not turn the alias into a redirect or a 410.
+- Do not rename tools, and keep `title`, `annotations.title` and `readOnlyHint` on every tool (tests cover this).
+- No `context` goal line on any tool (`intentParameter: false`, test in `test/mcp-tools.test.ts`): the form's acknowledgment says no conversation data is collected beyond what a tool needs.
+- Tool descriptions say what a tool returns, with no instructions aimed at the model.
+- Two tools name the mentoring list price (`estimate_coaching_cost`, `build_mentoring_business_case`); this is disclosed in the reviewer notes. If a reviewer objects, those two outputs are what changes.
+Packet and status: `connectors-directory-packet.md`. ChatGPT package: `chatgpt-plugin/` (waits for Marian's identity check at platform.openai.com).
