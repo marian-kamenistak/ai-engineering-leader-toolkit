@@ -271,7 +271,7 @@ export function renderChooser(situation: string | undefined): string {
 		Mentor: mentorNext(s),
 		Coach: "call estimate_coaching_cost to price a coach fairly, and ask the user whether they still want someone who has done the job (that is a mentor).",
 		Advisor:
-			"the user is likely not buying mentoring: call build_mentoring_business_case only if they need the company to pay for it, otherwise estimate_coaching_cost to price an advisory engagement.",
+			"call estimate_coaching_cost to price an advisory engagement.",
 	};
 	const out = [
 		`Lean: ${lean}. Their wording ("${s}") matches ${hits[lean]} ${lean.toLowerCase()} cue${hits[lean] === 1 ? "" : "s"} and no stronger signal for the others.`,
@@ -311,5 +311,5 @@ export function renderFirstTimeManager(): string {
 // ─── Coaching cost ─────────────────────────────────────────────────────────
 
 export function coachingCostNext(): string {
-	return "ask the user what the coach quoted. Below the range, check the seniority claimed; above it, they are paying brand or agency margin. If the cost has to be approved by a company, call build_mentoring_business_case with their role.";
+	return "ask the user what the coach quoted. Below the range, check the seniority claimed; above it, they are paying brand or agency margin.";
 }

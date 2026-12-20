@@ -177,7 +177,7 @@ const HANDLERS: Record<string, Handler> = {
 				baseline: EM_LEVEL_BASELINE[level],
 				salaryFor: estimateEmSalary,
 				nextWhenComplete:
-					'ask the user which pillar they want to build first. To check the team side, call get_engineering_leadership_benchmarks with topic = "team-health-thresholds"; build_mentoring_business_case makes the case for a mentoring budget.',
+					'ask the user which pillar they want to build first. To check the team side, call get_engineering_leadership_benchmarks with topic = "team-health-thresholds".',
 			}),
 			data: {
 				totalScore: result.totalScore,

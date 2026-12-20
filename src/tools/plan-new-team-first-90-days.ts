@@ -22,7 +22,7 @@ export const planNewTeamFirst90Days: ToolModule = {
 		id: "plan_new_team_first_90_days",
 		title: "Plan your first 90 days with a new dev team",
 		description:
-			"Builds Marian's 30-60-90 plan for taking over a dev team: the three-month contract, a week-by-week plan (relationships, territory, expectations, team charter, company workflows, audit, first improvement, audit presentation), dated if you give a start date. Adapts to the state of the team: audit order, what to improve first, an unrealistic roadmap, one communication channel, no mentor, a probation that ends early, too many direct reports. Computed from your inputs, no model call.",
+			"Builds a 30-60-90 plan for taking over a dev team: the three-month contract and a week-by-week plan (relationships, territory, expectations, team charter, company workflows, audit, first improvement, audit presentation), dated if you give a start date. Adapts to the state of the team: audit order, what to improve first, an unrealistic roadmap, one communication channel, no mentor, a probation that ends early, too many direct reports. Computed from your inputs, no model call.",
 		tags: ["first-90-days", "onboarding", "team-lead", "engineering-management"],
 		examples: [
 			"I'm taking over a dev team next month. What is my 90-day plan?",

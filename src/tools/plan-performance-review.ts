@@ -90,7 +90,7 @@ export const planPerformanceReview: ToolModule = {
 		id: "plan_performance_review",
 		title: "Plan a performance review that works",
 		description:
-			"Picks the 4-6 of Marian's 11 keys to mastering performance reviews that fit your situation: whether goals exist and who set them, whether the person is new to reviews, whether outcomes and monthly check-ins are in place, cross-functional teams, upward reporting, promotion expectations. Flags what to fix first and says when the answer is no review at all (no performance, no review). Computed from your inputs, no model call.",
+			"Picks the 4 to 6 of 11 performance-review practices that fit your situation: whether goals exist and who set them, whether the person is new to reviews, whether outcomes and monthly check-ins are in place, cross-functional teams, upward reporting, promotion expectations. Flags what to fix first and says when the answer is no review at all. It plans the process and does not rate a person. Computed from your inputs, no model call.",
 		tags: ["performance-review", "management", "career-framework", "one-on-one"],
 		examples: [
 			"How do I run a performance review for one of my engineers?",
@@ -226,6 +226,7 @@ export const planPerformanceReview: ToolModule = {
 					? `Skipped for your situation: ${left.map((k) => `${KEYS[k].n === "bonus" ? "the bonus key" : `key ${KEYS[k].n}`} (${KEYS[k].title.toLowerCase()})`).join(", ")}. Re-run with different inputs if that changes.`
 					: false,
 				"Where this sits: Marian ran this lightweight framework at Mews, from 40 to over 200 developers. Salary bands and level definitions are not covered here.",
+				"The decision stays with you as the manager. HR and employment law come first, and this is not legal advice.",
 				askUser(missing),
 				next(
 					"get_one_on_one_playbook",

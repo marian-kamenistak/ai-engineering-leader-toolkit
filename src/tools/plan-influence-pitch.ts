@@ -52,7 +52,7 @@ export const planInfluencePitch: ToolModule = {
 		id: "plan_influence_pitch",
 		title: "Plan the pitch that gets your manager to say yes",
 		description:
-			"Places your ask on Marian's six levels of influence (problem; plus solution; plus data; plus metrics; plus ROI; already fixed) from what you already have, says what the manager will do at that level, names the one thing to add to climb a level, and flags pitching mistakes: ROI without data, a first pitch in a big meeting, a busy manager, payback beyond 3 to 6 months. Computed from your inputs, no model call.",
+			"Places your ask on six levels of influence (problem; plus solution; plus data; plus metrics; plus ROI; already fixed) from what you already have. Returns what the manager is likely to do at that level, the one thing to add to climb a level, and pitching mistakes to avoid: ROI without data, a first pitch in a big meeting, a busy manager, payback beyond 3 to 6 months. Computed from your inputs, no model call.",
 		tags: ["influence", "managing-up", "career", "communication"],
 		examples: [
 			"How do I get my manager to say yes to test automation?",
@@ -150,18 +150,11 @@ export const planInfluencePitch: ToolModule = {
 		if (payback === undefined && roi)
 			missing.push(["payback_months", "managers expect 3 to 6"]);
 
-		const nextTool =
-			level >= 4
-				? next(
-						"build_mentoring_business_case",
-						{ role: "engineering_manager" },
-						"if the ask is a mentoring budget: it builds the ROI math and the manager email.",
-					)
-				: next(
-						"rate_team_delivery_health",
-						null,
-						"with your team's own sprint_completion_pct and roadmap_pct if the problem is delivery. Use the result as your level 3 data.",
-					);
+		const nextTool = next(
+			"rate_team_delivery_health",
+			null,
+			"with your team's own sprint_completion_pct and roadmap_pct if the problem is delivery. Use the result as your level 3 data.",
+		);
 
 		const L = LEVELS[level - 1];
 		return {

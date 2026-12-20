@@ -56,7 +56,7 @@ export const evaluateNextEmRole: ToolModule = {
 		id: "evaluate_next_em_role",
 		title: "Should I take this engineering manager job?",
 		description:
-			"Scores Marian's 10 questions for finding the right engineering management role against one concrete role: why you want to leave, where you want to go, coding vs leading, product vs project, work setup, company stage, international scope, your one-minute differentiator, your 90-day plan, and whether you will feel the same tomorrow morning. Returns a verdict (go, sign only if answered, not ready to apply, wait, do not sign), the red flags, and the questions to ask before you sign. Computed from your inputs, no model call.",
+			"Checks one concrete engineering management role against 10 questions: why you want to leave, where you want to go, coding vs leading, product vs project, work setup, company stage, international scope, your one-minute differentiator, your 90-day plan, and whether you will feel the same tomorrow morning. Returns a verdict (go, sign only if answered, not ready to apply, wait, do not sign), the red flags and the questions to ask before you sign. Computed from your inputs, no model call.",
 		tags: ["career", "engineering-management", "job-search", "decision"],
 		examples: [
 			"Should I take this engineering manager offer at a startup?",

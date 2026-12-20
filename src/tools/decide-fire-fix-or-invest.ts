@@ -26,9 +26,9 @@ const SUCCESS_EXAMPLES = [
 export const decideFireFixOrInvest: ToolModule = {
 	service: {
 		id: "decide_fire_fix_or_invest",
-		title: "Fire, fix or invest: a decision aid for one hard case",
+		title: "Decide how to handle one struggling report",
 		description:
-			"Answers 'should I fire, fix or invest in this person?' with Marian's three performance criteria: is the person toxic, do they take 60%+ of your time, and is it a fixable communication or technical gap. Returns a verdict (fire, lean fire, fix, invest), warns when an improvement plan is the wrong tool (about 70% fail, in Marian's experience), and gives either exit steps or a written definition of success to hand over. A one-off decision aid from the manager's own answers: it takes no name, keeps no score and compares nobody. Computed from your inputs, no model call.",
+			"A one-off decision aid for a manager with one hard case, from the manager's own answers to three questions: is the behaviour toxic for the team, does the case take 60% or more of your time, and is the gap a fixable communication or technical one. Returns a verdict (fire, lean fire, fix, invest), says when an improvement plan is the wrong tool, and gives next steps or a written definition of success. Takes no name, keeps no score and compares nobody. The decision stays with the manager, and HR and employment law come first. Computed from your inputs, no model call.",
 		tags: ["performance", "management", "underperformance", "firing"],
 		examples: [
 			"Should I let someone go or give them another three months?",
@@ -46,7 +46,7 @@ export const decideFireFixOrInvest: ToolModule = {
 			toxic: z
 				.boolean()
 				.describe(
-					"Is the person toxic: gossip, conflict, undermining others? Behaviour that spreads, not a skills gap. Set it only from what the user said; if they did not say, ask.",
+					"Is the behaviour toxic for the team: gossip, conflict, undermining others? Behaviour that spreads, not a skills gap.",
 				),
 			time_share_pct: z
 				.number()
@@ -54,7 +54,7 @@ export const decideFireFixOrInvest: ToolModule = {
 				.max(100)
 				.optional()
 				.describe(
-					"Share of your working time this one person takes, 0-100. 60 or more means the fit is wrong.",
+					"Share of your working time this one case takes, 0-100. 60 or more means the fit is wrong.",
 				),
 			gap: z
 				.enum(GAPS)
@@ -70,7 +70,7 @@ export const decideFireFixOrInvest: ToolModule = {
 				.boolean()
 				.optional()
 				.describe(
-					"Is a major life event (childbirth, health, personal struggle) behind the drop?",
+					"Is a temporary personal circumstance, one the person told you about, behind the drop? Yes or no, no detail.",
 				),
 			on_improvement_plan: z
 				.boolean()

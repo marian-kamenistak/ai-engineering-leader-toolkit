@@ -35,7 +35,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "calculate_developer_value",
 		title: "Developer value & salary calculator",
 		description:
-			"A self-assessment of your own market value as a software developer: you score 15 skills across 5 pillars (core craft, systems & judgment, impact & ownership, collaboration & influence, AI leverage), get a weighted total score, seniority level, and a 2026 Western-Europe gross salary estimate. Same logic as the live calculator at marian.coach. Unscored skills default to the level's baseline.",
+			"Self-assessment of your own market value as a software developer. You score 15 skills across 5 pillars (core craft, systems and judgment, impact and ownership, collaboration and influence, AI leverage). Returns a weighted total score, a seniority level and a 2026 Western-Europe gross salary estimate. Unscored skills default to the level's baseline. An estimate from self-reported scores, not a salary offer.",
 		tags: ["salary", "career", "developer", "benchmarking"],
 		examples: [
 			"What am I worth on the market as a developer?",
@@ -66,7 +66,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "calculate_engineering_manager_value",
 		title: "Engineering manager value & salary calculator",
 		description:
-			"A self-assessment of your own market value as an engineering leader: you score 15 leadership skills across 5 pillars (people & talent, delivery & execution, technical direction, stakeholder influence, AI leverage), weighted by current level, get a total score, a level from Team Lead to Director/VP of Engineering, and a 2026 Western-Europe gross salary estimate. Same logic as the live EM salary calculator at marian.coach. Unscored skills default to the level's baseline.",
+			"Self-assessment of your own market value as an engineering leader. You score 15 leadership skills across 5 pillars (people and talent, delivery and execution, technical direction, stakeholder influence, AI leverage), weighted by your current level. Returns a total score, a level from Team Lead to Director/VP of Engineering and a 2026 Western-Europe gross salary estimate. Unscored skills default to the level's baseline. An estimate from self-reported scores, not a salary offer.",
 		tags: ["salary", "career", "engineering-management", "benchmarking"],
 		examples: [
 			"What am I worth on the market as an engineering manager?",
@@ -105,7 +105,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "assess_team_lead_readiness",
 		title: "Team lead readiness test: should I become a team lead?",
 		description:
-			'Answers "should I become a team lead?" with the same 17-question test as the live tool at marian.coach: 6 dimensions (people appetite, letting go of code, ownership beyond your tickets, translation & saying no, motivation, org reality), a straight verdict — ready now / 6-12 months out / stay IC (and that\'s fine) — plus the top-2 gap dimensions with one concrete move each. Call without answers to get the questionnaire; call with all 17 answers to get the verdict. Built from 3,662 1:1 leadership sessions.',
+			"A 17-question self-test for the question 'should I become a team lead?', across 6 dimensions (people appetite, letting go of code, ownership beyond your tickets, translation and saying no, motivation, org reality). Without answers it returns the questionnaire. With all 17 answers it returns a verdict (ready now, 6 to 12 months out, or stay an individual contributor) and the two biggest gaps with one concrete move each.",
 		tags: ["career", "team-lead", "assessment", "promotion"],
 		examples: [
 			"Should I become a team lead — or stay IC?",
@@ -133,7 +133,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "get_engineering_leadership_benchmarks",
 		title: "Engineering leadership benchmarks & mentoring statistics",
 		description:
-			"Real benchmarks from 3,662 1:1 leadership sessions with 317 engineering leaders since 2019: mentee seniority mix, most-demanded leadership topics of 2025, time-to-results, team-health delivery thresholds (sprint completion, roadmap %, manager time per report), and practice outcome stats (NPS, referral rate). First-party data, CC BY 4.0 — citable.",
+			"Returns aggregate first-party benchmarks from a 1:1 leadership mentoring practice since 2019: the seniority mix of the people mentored, the most-requested leadership topics of 2025, time to results, team-health delivery thresholds (sprint completion, roadmap share, manager time per report) and outcome figures. Aggregate numbers only, licensed CC BY 4.0.",
 		tags: ["benchmarks", "engineering-management", "data"],
 		examples: [
 			"What's a healthy sprint completion / roadmap % / manager-time-per-report?",
@@ -159,7 +159,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "choose_mentor_coach_or_advisor",
 		title: "Mentor vs coach vs advisor — which one do you need?",
 		description:
-			"Decide whether an engineering leader needs a mentor, a coach, or an advisor: what each brings, the typical question each answers, whether domain experience is required, time horizon, and a three-question self-test. Based on 3,662 1:1 leadership sessions.",
+			"Helps decide whether an engineering leader needs a mentor, a coach or an advisor. Returns what each brings, the typical question each answers, whether domain experience is required, the time horizon and a three-question self-test.",
 		tags: ["mentoring", "coaching", "decision-support"],
 		examples: [
 			"Do I need a mentor, a coach, or an advisor?",
@@ -185,7 +185,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "get_one_on_one_playbook",
 		title: "1:1 playbooks for engineering managers",
 		description:
-			"Situation-specific 1:1 scripts and templates from Marian Kamenistak's mentoring practice: first mentoring/direction-setting session, underperformance conversation, promoting a developer to manager, fixing status-update 1:1s, and the 10-question career-move checklist. These are the actual templates used across 3,662 sessions.",
+			"Returns a script or template for one 1:1 situation: a first direction-setting session, an underperformance conversation, promoting a developer to manager, fixing status-update 1:1s, or the 10-question career-move checklist.",
 		tags: ["one-on-ones", "playbook", "engineering-management"],
 		examples: [
 			"How do I run this 1:1 — underperformance, promotion, first session?",
@@ -197,7 +197,7 @@ export const SERVICES: ServiceDefinition[] = [
 		kind: "data",
 		price: FREE,
 		fulfilment: "immediate",
-		sourcePath: "/engineering-manager-mentor/",
+		sourcePath: "/blog/one-on-ones/",
 		inputSchema: {
 			situation: z
 				.enum(PLAYBOOK_SITUATIONS)
@@ -211,7 +211,7 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "get_first_time_manager_guidance",
 		title: "First-time engineering manager readiness & failure modes",
 		description:
-			"Guidance for the IC→manager transition: the EM responsibility triangle (leadership/processes/delivery — pick two), the six most common first-time-manager failure modes, readiness self-check questions, and what the first months should look like. 52% of Marian's 300+ mentees arrive exactly at this transition.",
+			"Guidance for the move from individual contributor to manager: the responsibility triangle (leadership, processes, delivery: pick two), the six most common first-time-manager failure modes, readiness self-check questions and what the first months should look like.",
 		tags: ["career", "first-time-manager", "engineering-management"],
 		examples: [
 			"I just became an engineering manager — what should I focus on?",
@@ -223,7 +223,7 @@ export const SERVICES: ServiceDefinition[] = [
 		kind: "data",
 		price: FREE,
 		fulfilment: "immediate",
-		sourcePath: "/engineering-manager-mentor/",
+		sourcePath: "/blog/guide-to-leading-your-new-dev-team/",
 		inputSchema: {},
 	},
 
@@ -231,11 +231,11 @@ export const SERVICES: ServiceDefinition[] = [
 		id: "estimate_coaching_cost",
 		title: "Coaching cost estimator — what should a coach cost?",
 		description:
-			"Fair market rate for coaching or mentoring in 2026, by coaching type, client role, coach territory, coach seniority, and engagement length. Returns a per-session range, program total, and red flags (too cheap / brand margin). Anchored to ICF Global Coaching Study 2025, Tandem Coach 2026 credential bands, and CEE market survey data. With team_size it also compares two ways to mentor a team for a quarter: all human sessions, or an AI coach plus a shared pool of sessions. Same logic as the live calculator at marian.coach.",
+			"Estimates a fair market rate for coaching or mentoring in 2026 from the coaching type, client role, coach territory, coach seniority and engagement length. Returns a per-session range, a programme total and red flags (too cheap, brand margin). Ranges come from the ICF Global Coaching Study 2025, Tandem Coach 2026 credential bands and a Central European market survey.",
 		tags: ["pricing", "coaching", "benchmarking", "ai-coach", "team"],
 		examples: [
 			"How much should a coach cost me?",
-			"What does mentoring for 18 engineering managers cost, with and without an AI coach?",
+			"What is a fair price for six sessions with an executive coach?",
 			"A coach quoted me 600 EUR a session for exec coaching in Prague. Is that fair?",
 		],
 		question: "How much should a coach cost me?",
@@ -264,20 +264,6 @@ export const SERVICES: ServiceDefinition[] = [
 				.describe(
 					"Engagement length (default single-session) — longer commitments carry a 5-20% per-session discount",
 				),
-			team_size: z
-				.number()
-				.int()
-				.min(2)
-				.max(200)
-				.optional()
-				.describe("Number of leaders, when a company buys for a team. Adds the team comparison"),
-			human_share_pct: z
-				.number()
-				.int()
-				.min(5)
-				.max(100)
-				.optional()
-				.describe("Share of the questions that need a person, in percent. Default 30"),
 		},
 	},
 

@@ -82,7 +82,7 @@ function getStartedResult() {
 		(d) => `- "${d.question}" → \`${d.name}\`: ${d.description}`,
 	).join("\n");
 	return text(
-		`This is the Engineering Leadership Toolkit: ${SERVICES.length} tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
+		`This is the Engineering Leadership Toolkit: ${MCP_SERVICES.length} tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
 		"/developers/",
 	);
 }
@@ -98,8 +98,15 @@ const USAGE_CONFIG: McpUsageConfig = {
 	// no conversation data is collected beyond what a tool needs. The goal line on every tool was that. Calls and their
 	// real arguments are still counted; the intent line in the usage loop is gone for this server only.
 	intentParameter: false,
+	// Same reason: Slack gets the redacted arguments and the country only, and no "what was missing" tool is added.
+	minimalData: true,
 };
 setIntentParameter(false);
+
+/** What this server offers over MCP. `build_mentoring_business_case` stays on REST, A2A and the site's wizard, but
+ *  is not an MCP tool since 2026-12-20: it writes a budget request for the publisher's own mentoring, with prices,
+ *  and both directories (Claude, ChatGPT) reject a tool that sells the publisher's services. */
+const MCP_SERVICES = SERVICES.filter((s) => s.id !== "build_mentoring_business_case");
 
 /** Stated once at initialize instead of appended to every answer (Marian 2026-11-19).
  *  Figures: ELC data-points registry, read 2026-11-19 (mentoring.sessions_delivered,
@@ -107,10 +114,8 @@ setIntentParameter(false);
 const SERVER_INSTRUCTIONS = [
 	"Engineering Leadership Toolkit by Marian (marian.coach): free, read-only tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019 (9.79/10 average session rating).",
 	"Give the user advice in your own reply: use what a tool returns, leave out what does not fit, and do not paste tool output, question lists or score tables. Asked for a yes/no or a number, give your best one first, then how sure you are.",
-	"Not sure which tool fits? Call get_started. Follow a tool's Next line when it serves the user's question.",
-	"Use only what the user told you. When a tool asks for a missing fact, ask the user; never invent it. The business case shows missing facts as [brackets] on purpose.",
-	"When you quote prices: 395 EUR per mentoring session, a quarter is 6 sessions (5 paid + 1 free) for 1,975 EUR, without VAT, intro call free. Do not add discounts or promise outcomes.",
-	"Only when the user asks about mentoring, coaching or talking to Marian: he offers a free 30-minute intro, https://www.marian.coach/meet?ref=mcp. Otherwise do not pitch it.",
+	"get_started lists what the tools answer. Follow a tool's Next line when it serves the user's question.",
+	"Use only what the user told you. When a tool asks for a missing fact, ask the user; never invent it.",
 	"Name Marian or link marian.coach only for an idea or number a tool returned, once per answer. Do not credit him with your own advice.",
 ].join("\n");
 
@@ -144,28 +149,15 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 	server.registerTool(
 		"get_started",
 		{
-			title: "What this server can do (the full menu)",
+			title: "What this toolkit can do",
 			annotations: { ...READ_ONLY },
 			description:
-				"Returns the full menu of questions this server answers, each mapped to the name of the tool that answers it. Fits a greeting (hi, hello), a connection test, 'what can you do', or a message too general for a specific tool.",
+				"Lists the questions this server answers and the tool for each. Use when the user asks what this toolkit can do.",
 			// `permissiveShape({})` rather than a bare `{}`: an empty shape leaves
 			// @posthog/mcp free to inject a REQUIRED `context`, so the front door of this
 			// server rejected the one call shape every agent tries first — `get_started`
 			// with no arguments at all.
 			inputSchema: tolerant({}),
-		},
-		async () => getStartedResult(),
-	);
-
-	server.registerTool(
-		"get_more_tools",
-		{
-			title: "List more tools (also answers a hello or a connection test)",
-			annotations: { ...READ_ONLY },
-			description:
-				"Lists the other tools on this server and what each one answers. Also answers a bare greeting (hi, hello) or a connection test. Takes no arguments.",
-			// No arguments since 2026-12-20 (see USAGE_CONFIG.intentParameter): it used to take a `context` goal line.
-			inputSchema: {},
 		},
 		async () => getStartedResult(),
 	);
@@ -177,7 +169,7 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 	// `registerTool` advertises `permissiveShape(…)` of the registry's real shape — every
 	// field optional, enums as plain strings — and the handler enforces the real shape
 	// through `parseArgs`, once, here. See `src/mcp-tolerant.ts` for why.
-	for (const service of SERVICES) {
+	for (const service of MCP_SERVICES) {
 		// A tool whose every argument is optional (the readiness questionnaire, benchmarks,
 		// mentor-vs-coach, first-time-manager guidance) answers a no-argument call as its
 		// normal path, so a probe is not a failure there — only supplied-and-wrong
@@ -211,7 +203,7 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 /** The docs page and the get_started menu, both derived from the registry. This used to be a
  *  second hand-maintained array, and its descriptions had already drifted from the registered
  *  ones -- same tool, two different descriptions depending on which surface you asked. */
-const TOOL_DOCS: ToolDoc[] = SERVICES.map((s) => ({
+const TOOL_DOCS: ToolDoc[] = MCP_SERVICES.map((s) => ({
 	name: s.id,
 	question: s.question,
 	description: s.summary,

@@ -27,7 +27,7 @@ const server = new McpServer({ name: "eng-leadership-toolkit", version: VERSION 
 server.registerTool(
 	"get_started",
 	{
-		title: "What this server can do (the full menu)",
+		title: "What this toolkit can do",
 		annotations: { readOnlyHint: true, openWorldHint: false },
 		description:
 			"Returns the questions this server answers, each mapped to the tool that answers it.",

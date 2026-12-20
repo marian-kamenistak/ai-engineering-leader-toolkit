@@ -59,7 +59,7 @@ export const sortTeamAiAdoption: ToolModule = {
 		id: "sort_team_ai_adoption",
 		title: "Team AI adoption: how many are green, orange, red",
 		description:
-			"Counts a team on Marian's AI-resistance semaphore by behaviour, not skill, and without names: green (takes the tools and delivers), orange (not there yet), red (the behaviour is the problem), and skeptics (argue in the room, worth keeping). Give one unnamed entry per person with the behaviours you have seen, from his 10 red signs. Returns the counts, the share of red against the 10-35% he saw across 72 teams, and one move per colour: support first, then a 3-month trial with firm KPIs, and a fast written exit for reds. Computed from your inputs, no model call.",
+			"Counts a team's AI adoption by behaviour, not skill, and without names: green (takes the tools and delivers), orange (not there yet), red (the behaviour is the problem) and skeptics (argue in the room, worth keeping). Give one unnamed entry per person with the behaviours you have seen, from a list of 10 red signs. Returns the counts, the share of red against a 10 to 35% benchmark from 72 teams, and team-level guidance per colour. It identifies nobody. Decisions about one person stay with the manager, HR and employment law. Computed from your inputs, no model call.",
 		tags: ["ai-adoption", "team", "resistance", "change-management", "ai-transformation"],
 		examples: [
 			"How much of my team resists AI, and what do I do about it?",
@@ -153,7 +153,7 @@ export const sortTeamAiAdoption: ToolModule = {
 		const moves: string[] = [];
 		if (buckets.red) {
 			moves.push(
-				`- Red (${n(buckets.red)}): the behaviour is the problem, so the exit is about behaviour. Write the behaviour down against the red signs, with examples. Once it is red, move fast: toxic exposure is cumulative. Prefer a written agreement that ends the contract on a day you both choose. Tell the team the same day: one sentence on why, one on what changes, who owns the work now. Harvard Business School, 58,542 workers: avoiding one toxic worker saved $12,489 in turnover cost, against $5,303 gained from a top-1% performer.`,
+				`- Red (${n(buckets.red)}): the behaviour is the problem, not the skill. Write the behaviour down against the red signs, with dated examples, and make sure the support above happened first. Once it is confirmed, act fast: toxic exposure is cumulative. How to act in one case is a separate decision with HR. Harvard Business School, 58,542 workers: avoiding one toxic worker saved $12,489 in turnover cost, against $5,303 gained from a top-1% performer.`,
 			);
 		}
 		if (buckets.orange) {
@@ -206,6 +206,7 @@ export const sortTeamAiAdoption: ToolModule = {
 				moves.join("\n"),
 				heads.length ? `Heads-up: ${heads.join("; ")}.` : false,
 				"Where this sits: across 7 companies and 72 teams Marian saw 10 to 35% of people end up red. Sorting here uses behaviours you report, and a rule of this tool: two or more red signs, or arguing the KPIs, is red; one other sign is orange on watch.",
+				"The decision stays with you as the manager. HR and employment law come first, and this is not legal advice.",
 				askUser(missing),
 				buckets.red
 					? next(

@@ -77,7 +77,7 @@ export const planAiTransformation: ToolModule = {
 		id: "plan_ai_transformation",
 		title: "Where is your company on AI, and what is next?",
 		description:
-			"Finds a company's level (1-5) on Marian's AI adoption ladder from yes/no checks, gives the two KPIs to measure at that level, what is missing for the next one, and the part of his six-month plan that is still ahead: contract, licence clean-up, first AI team, sending it into the business, proving the money, deciding L4. Flags the L3 brake (do not climb until finance sees the money), a solo seat with no team, and vanity metrics. Computed from your inputs, no model call.",
+			"Finds a company's level (1 to 5) on an AI adoption ladder from yes/no checks. Returns the two KPIs to measure at that level, what is missing for the next one, and the remaining part of a six-month plan: contract, licence clean-up, first AI team, sending it into the business, proving the money, deciding level 4. Flags the level-3 brake (do not climb until finance sees the money), a solo seat with no team, and vanity metrics. Computed from your inputs, no model call.",
 		tags: ["ai-transformation", "chief-ai-officer", "maturity-model", "kpi", "ai-adoption"],
 		examples: [
 			"Where is my company on AI maturity, and what do I do next?",

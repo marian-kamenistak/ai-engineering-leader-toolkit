@@ -57,6 +57,10 @@ export interface McpUsageConfig {
 	/** false = do not ask for, read or record the `context` goal line on this server (a directory-listed server,
 	 *  see `setIntentParameter` in mcp-tolerant.ts). Tool calls and their real arguments are still counted. Default true. */
 	intentParameter?: boolean;
+	/** true = a directory-listed server keeps only what a tool call needs: the Slack message gets the redacted
+	 *  arguments (the same ones PostHog gets) and the country only (no city, no network operator), and the SDK's
+	 *  `get_more_tools` capability-report tool is not registered. Default false. */
+	minimalData?: boolean;
 	/** Per-server override for the Slack response-summary line (the `→ …` line under a
 	 *  call's arguments). Falls back to `defaultSummarize` when omitted — a generic
 	 *  "first text block, footer stripped, capped at 200 chars" extractor that works for
@@ -524,7 +528,7 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 		// Registers the `get_more_tools` virtual tool: the agent reports what it wanted and
 		// we did not have. Direct input to Phase 1 question mapping — arguably the single
 		// best reason to install this SDK at all.
-		reportMissing: true,
+		reportMissing: config.minimalData !== true,
 		// Errors already go to Workers observability; a second copy in PostHog error
 		// tracking would double-count without adding a signal.
 		enableExceptionAutocapture: false,
@@ -562,6 +566,10 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 			// Slack fires on real tool calls only. `tools/list` is what registry health
 			// checks and every client handshake send — notifying on those would mean a
 			// ping every 15 minutes from our own uptime probe.
+			// A directory-listed server: nothing unredacted leaves this function, and Slack sees the country only.
+			// `geo` itself still feeds the scanner check and the 30-minute thread key (a hash), neither of which is shown.
+			if (config.minimalData && props.$mcp_parameters !== undefined) props.$mcp_parameters = redact(props.$mcp_parameters);
+			const shown: McpGeo = config.minimalData ? { country: geo.country } : geo;
 			if (eventName === "$mcp_tool_call" || eventName === "$mcp_missing_capability") {
 				const toolName =
 					eventName === "$mcp_missing_capability"
@@ -577,13 +585,13 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 
 				let p: Promise<void>;
 				if (looksAutomated(props, geo)) {
-					p = postDemoted(env, config, props, geo);
+					p = postDemoted(env, config, props, shown);
 				} else if (env.MCP_SESSIONS) {
 					const kv = env.MCP_SESSIONS;
 					const key = conversationKey(config.serverName, props, geo);
-					p = queueNotify(key, () => postSessionUpdate(kv, key, env, config, geo, props, note));
+					p = queueNotify(key, () => postSessionUpdate(kv, key, env, config, shown, props, note));
 				} else {
-					p = postUngrouped(env, config, props, geo, note);
+					p = postUngrouped(env, config, props, shown, note);
 				}
 				// Fire-and-forget: the tool's response must not wait on Slack's round trip.
 				if (waitUntil) waitUntil(p);

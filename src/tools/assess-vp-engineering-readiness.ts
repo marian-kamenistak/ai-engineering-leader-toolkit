@@ -22,7 +22,7 @@ export const assessVpEngineeringReadiness: ToolModule = {
 		id: "assess_vp_engineering_readiness",
 		title: "Am I ready for VP of Engineering?",
 		description:
-			"Scores Marian's three EM-to-VPE gaps (argue for the department, propose direction, mine feedback) from three yes/no questions, and, if you hold an offer, the five conversations to finish before saying yes (strategy, your own KPIs, resources, an explicit mandate, compensation last). Returns a verdict (not yet, close, ready, or do not say yes yet), what to do next, and a sanity line on who should not take the seat. Computed from your inputs, no model call.",
+			"A self-check for the move from engineering manager to VP of Engineering: three yes/no questions on three gaps (argue for the department, propose direction, mine feedback) and, if you hold an offer, the five conversations to finish before saying yes (strategy, your own KPIs, resources, an explicit mandate, compensation last). Returns a verdict (not yet, close, ready, or do not say yes yet) and what to do next. Computed from your inputs, no model call.",
 		tags: ["career", "vp-engineering", "director", "decision"],
 		examples: [
 			"Am I ready to become a VP of Engineering?",

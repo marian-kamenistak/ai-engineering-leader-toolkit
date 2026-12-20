@@ -52,7 +52,7 @@ export const rateTeamDeliveryHealth: ToolModule = {
 		id: "rate_team_delivery_health",
 		title: "Rate your team's delivery health",
 		description:
-			"Scores a team on Marian's five metrics that come before DORA (roadmap contribution, sprint completion, epic cycle time, team satisfaction, adoption rate) plus optional inAgile checks (epics in progress per team, lead time, cycle time) against his thresholds. Returns a verdict, names the one bottleneck to work on first, and flags a team that spends 60% or more off-roadmap. Give at least two metrics. Computed from your inputs, no model call.",
+			"Rates a team's delivery, not its people, on five metrics that come before DORA (roadmap contribution, sprint completion, epic cycle time, team satisfaction, adoption rate) plus optional flow checks (epics in progress per team, lead time, cycle time) against fixed thresholds. Returns a verdict, the one bottleneck to work on first and a flag for a team that spends 60% or more off-roadmap. Give at least two metrics. Computed from your inputs, no model call.",
 		tags: ["delivery", "metrics", "team-health", "engineering-management"],
 		examples: [
 			"Is my team healthy? Sprint completion is 72% and about half our time goes to the roadmap.",
@@ -73,7 +73,7 @@ export const rateTeamDeliveryHealth: ToolModule = {
 				.max(100)
 				.optional()
 				.describe(
-					"Share of the team's time on key roadmap items, 0-100. Marian's rule: 60 or more.",
+					"Share of the team's time on key roadmap items, 0-100. Threshold: 60 or more.",
 				),
 			sprint_completion_pct: z
 				.number()

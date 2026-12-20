@@ -173,9 +173,9 @@ const KEYWORD_TOOL: [RegExp, string][] = [
 export const searchMarianBlog: ToolModule = {
 	service: {
 		id: "search_marian_blog",
-		title: "Search what Marian has written",
+		title: "Search the marian.coach blog",
 		description:
-			"Keyword search over Marian's published English blog posts on engineering leadership: returns the five best-matching passages with the post URL, then points to the tool that does the work for the topic (fire/fix/invest, performance reviews, influencing your manager, taking an EM role, first 90 days, VP of Engineering, team delivery health, AI resistance, AI transformation). Use it for 'what does Marian say about X?'. Passages are quoted from published posts, nothing is generated.",
+			"Keyword search over the author's public English blog on engineering leadership at marian.coach. Returns the five best-matching passages with the post URL. Passages are quoted from published posts, nothing is generated.",
 		tags: ["search", "blog", "engineering-leadership", "content"],
 		examples: [
 			"What does Marian say about firing an underperformer?",

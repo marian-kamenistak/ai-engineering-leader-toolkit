@@ -110,11 +110,10 @@ describe("tools/list", () => {
 			expect(typeof t.annotations?.readOnlyHint, t.name).toBe("boolean");
 		}
 	});
-	it("advertises the same twenty-one tools, every field optional", async () => {
+	it("advertises nineteen tools: one menu and eighteen that answer, every field optional", async () => {
 		const { tools } = await client.listTools();
 		expect(tools.map((t) => t.name)).toEqual([
 			"get_started",
-			"get_more_tools",
 			"calculate_developer_value",
 			"calculate_engineering_manager_value",
 			"assess_team_lead_readiness",
@@ -123,7 +122,6 @@ describe("tools/list", () => {
 			"get_one_on_one_playbook",
 			"get_first_time_manager_guidance",
 			"estimate_coaching_cost",
-			"build_mentoring_business_case",
 			"decide_fire_fix_or_invest",
 			"plan_performance_review",
 			"plan_influence_pitch",
@@ -140,10 +138,12 @@ describe("tools/list", () => {
 });
 
 describe("tolerant argument parsing", () => {
-	it("get_more_tools with no arguments returns the menu", async () => {
-		const r = await call("get_more_tools", {});
-		expect(r.isError).toBeFalsy();
+	it("there is one menu tool, and no business case over MCP (both directories reject a tool that sells the publisher's services)", async () => {
+		const r = await call("get_started", {});
 		expect(r.content[0].text).toContain("Route the user's actual question");
+		expect(r.content[0].text).not.toContain("build_mentoring_business_case");
+		const names = (await client.listTools()).tools.map((t) => t.name);
+		for (const gone of ["get_more_tools", "build_mentoring_business_case"]) expect(names, gone).not.toContain(gone);
 	});
 
 	// A tools/call with `arguments` omitted entirely is patched to `{}` at the Worker edge
@@ -223,7 +223,7 @@ describe("responses are briefings", () => {
 		const r = await call("get_first_time_manager_guidance", {});
 		const t = r.content[0].text;
 		expect(t).toContain("Next:");
-		expect(t).toMatch(/Source: marian\.coach, https:\/\/www\.marian\.coach\/engineering-manager-mentor\/\?ref=mcp$/);
+		expect(t).toMatch(/Source: marian\.coach, https:\/\/www\.marian\.coach\/blog\/guide-to-leading-your-new-dev-team\/\?ref=mcp$/);
 		expect(t).not.toContain("Talk it through with Marian");
 	});
 
@@ -247,12 +247,12 @@ describe("responses are briefings", () => {
 		expect(none.content[0].text).toContain("Ask the user:");
 	});
 
-	it("the business case is a short briefing with the surname left out", async () => {
-		const r = await call("build_mentoring_business_case", { role: "engineering_manager" });
-		const t = r.content[0].text;
-		expect(t.length).toBeLessThan(5000);
-		expect(t).toContain("Heads-up:");
-		expect(t).toContain("Next:");
-		expect(t).not.toContain("Kamenistak");
+	it("no answer and no instruction line carries a price, a booking link or a pitch", async () => {
+		const instructions = await client.getInstructions();
+		for (const banned of ["395", "1,975", "/meet", "intro call"]) expect(instructions, banned).not.toContain(banned);
+		const cost = (await call("estimate_coaching_cost", { coaching_type: "engineering-leadership", client_role: "em", territory: "cee", coach_seniority: "practitioner-mentor" })).content[0].text;
+		for (const banned of ["395", "1,975", "marian.coach runs", "AI coach seat"]) expect(cost, banned).not.toContain(banned);
+		const ready = (await call("assess_team_lead_readiness", {})).content[0].text;
+		expect(ready).not.toContain("engineering-manager-mentor");
 	});
 });
