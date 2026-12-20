@@ -20,7 +20,7 @@ click below is his.
 - **Docs URL:** `https://www.marian.coach/developers/` redirects to `/ai-coaching-tools/` for now.
   Use `https://www.marian.coach/ai-coaching-tools/` (toolkit, mentoring) and `https://www.marian.coach/ai-coach/` (coach) in the forms.
 - **Support contact:** `marian@engineeringleaders.io` (public address since 2026-12-14).
-- **No terms page exists** (`/terms/` is 404). Claude does not ask for one; ChatGPT does (see below).
+- **Terms page:** `https://www.marian.coach/terms/` (live since 2026-12-20). Claude does not ask for one; ChatGPT does.
 
 ## Why this listing and not another one
 
@@ -112,8 +112,8 @@ annotations, which are now fixed on both servers.
 
 ## Server C — Marian AI Coach
 
-Submit **last**. It is the only one with sign-in, and it is by invitation or 32 EUR a month, so a
-reviewer cannot use it without an account.
+Submit **last**. It is the only one with sign-in: 32 EUR a month by card at https://www.marian.coach/companion/subscribe, or by
+invitation, so a reviewer needs an invited account.
 
 - Server URL: `https://mcp.marian.coach/ai-companion` · streamable HTTP · OAuth 2.1 (authorization server `https://www.marian.coach`, dynamic client registration, PKCE)
 - Server name: `Marian AI Coach` · slug `marian-ai-coach` — **permanent**
@@ -130,7 +130,7 @@ Portal: `https://platform.openai.com/plugins`, as the owner of an OpenAI organiz
 individual or business verification. What it asks for, per server:
 
 - A ZIP with `plugin.json` and one remote MCP server URL. **The URL cannot be changed in a later update**, so submit only with the addresses above.
-- `websiteURL`, `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`: all four. **The terms page is missing** and has to exist first.
+- `websiteURL`, `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`: all four. Terms: `https://www.marian.coach/terms/`.
 - Logo, 5 positive and 3 negative test cases, and a demo video URL.
 - Domain proof: a token from the portal served as plain text at `https://mcp.marian.coach/.well-known/openai-apps-challenge`. The toolkit Worker owns that host; the route is not built yet (a few lines once the token exists).
 - For a server with sign-in: a demo account that works with no MFA, emailed code or magic link (see Server C).
