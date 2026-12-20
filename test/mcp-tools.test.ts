@@ -23,7 +23,7 @@ const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown
 async function rpc(
 	body: Record<string, unknown>,
 	headers: Record<string, string> = {},
-	url = "https://mcp.marian.coach/mcp",
+	url = "https://mcp.marian.coach/engineering-leadership-toolkit",
 ): Promise<{ status: number; json: any; headers: Headers }> {
 	const res = await worker.fetch(
 		new Request(url, {

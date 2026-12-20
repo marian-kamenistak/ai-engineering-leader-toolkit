@@ -14,10 +14,10 @@ describe("mcp host", () => {
 	it("serves an index of all three servers, HTML and JSON", async () => {
 		const html = await get("https://mcp.marian.coach/", { accept: "*/*" });
 		expect(html.status).toBe(200);
-		expect(await html.text()).toContain("https://mcp.marian.coach/mcp/mentoring");
+		expect(await html.text()).toContain("https://mcp.marian.coach/intro");
 		const json = await get("https://mcp.marian.coach/", { accept: "application/json" });
 		const body = (await json.json()) as { servers: { url: string }[]; docs: string };
-		expect(body.servers.map((s) => s.url)).toEqual(["https://mcp.marian.coach/mcp", "https://mcp.marian.coach/mcp/mentoring", "https://mcp.marian.coach/companion"]);
+		expect(body.servers.map((s) => s.url)).toEqual(["https://mcp.marian.coach/engineering-leadership-toolkit", "https://mcp.marian.coach/intro", "https://mcp.marian.coach/ai-companion"]);
 		expect(body.docs).toBe("https://www.marian.coach/developers/");
 	});
 
@@ -28,12 +28,20 @@ describe("mcp host", () => {
 		expect(((await r.json()) as { index: string }).index).toBe("https://mcp.marian.coach/");
 	});
 
-	it("the docs page on /mcp names the canonical URL", async () => {
-		for (const accept of ["*/*", "text/html", ""]) {
-			const r = await get("https://mcp.marian.coach/mcp", accept ? { accept } : {});
-			expect(r.status).toBe(200);
-			expect(r.headers.get("link")).toBe('<https://mcp.marian.coach/mcp>; rel="canonical"');
+	it("the docs page on the canonical path and on the /mcp alias names the canonical URL", async () => {
+		for (const url of ["https://mcp.marian.coach/engineering-leadership-toolkit", "https://mcp.marian.coach/mcp", "https://www.marian.coach/mcp"]) {
+			for (const accept of ["*/*", "text/html", ""]) {
+				const r = await get(url, accept ? { accept } : {});
+				expect(r.status).toBe(200);
+				expect(r.headers.get("link")).toBe('<https://mcp.marian.coach/engineering-leadership-toolkit>; rel="canonical"');
+			}
 		}
+	});
+
+	it("the server card is served under the canonical path too", async () => {
+		const r = await get("https://mcp.marian.coach/engineering-leadership-toolkit/server-card");
+		expect(r.status).toBe(200);
+		expect(((await r.json()) as any).name).toBe("coach.marian/eng-leadership-toolkit");
 	});
 
 	it("business-case stays on the new host", async () => {
@@ -51,7 +59,7 @@ describe("server card", () => {
 		expect(r.headers.get("cache-control")).toBe("public, max-age=3600");
 		const card = (await r.json()) as any;
 		expect(card.name).toBe("coach.marian/eng-leadership-toolkit");
-		expect(card.remotes).toEqual([{ type: "streamable-http", url: "https://mcp.marian.coach/mcp" }]);
+		expect(card.remotes).toEqual([{ type: "streamable-http", url: "https://mcp.marian.coach/engineering-leadership-toolkit" }]);
 		expect(card.websiteUrl).toBe("https://www.marian.coach/developers/");
 		expect(card.description.length).toBeLessThanOrEqual(100);
 		const etag = r.headers.get("etag")!;

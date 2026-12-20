@@ -26,7 +26,7 @@ import { docsHtml, type ToolDoc } from "./docs";
 import { handleApi, isApiPath, type ApiEnv } from "./api";
 import { mcpIndexHtml, mcpIndexJson } from "./mcp-host";
 import { serveServerCard } from "./server-card";
-import { A2A_URL, DEV_HUB, MCP_ORIGIN, MCP_URL, VERSION } from "./urls";
+import { A2A_URL, DEV_HUB, MCP_ORIGIN, MCP_PATH, MCP_URL, VERSION } from "./urls";
 import { SERVICES } from "./core/services";
 import { dispatch } from "./core/dispatch";
 import { SSE_HEADERS, formatSSEEvent, A2A_PROTOCOL_VERSION } from "@a2a-js/sdk";
@@ -349,11 +349,12 @@ export default {
 		}
 
 		// Server card (SEP-2127) at <endpoint>/server-card, and the older well-known path scanners still probe.
-		if (path === "/mcp/server-card" || path === "/.well-known/mcp/server-card.json") {
+		if (path === "/mcp/server-card" || (onMcpHost && path === `${MCP_PATH}/server-card`) || path === "/.well-known/mcp/server-card.json") {
 			return serveServerCard(request);
 		}
 
-		if (path === "/mcp") {
+		// Canonical https://mcp.marian.coach/engineering-leadership-toolkit (2026-12-20); /mcp on every host stays an alias.
+		if (path === "/mcp" || (onMcpHost && path === MCP_PATH)) {
 			// Browsers/crawlers get the docs page; MCP clients (POST, or GET with
 			// Accept: text/event-stream) fall through to the MCP transport.
 			//
@@ -392,7 +393,7 @@ export default {
 			// Origin validation is off: this is a public, authless, read-only server that browser-based
 			// clients (MCP Inspector, claude.ai web) call cross-origin by design.
 			return createMcpHandler(() => buildServer(env, (p) => ctx.waitUntil(p), geo), {
-				route: "/mcp",
+				route: path,
 				allowedOriginHostnames: "*",
 			})(normalized, env, ctx);
 		}

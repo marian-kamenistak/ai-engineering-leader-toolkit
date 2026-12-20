@@ -7,7 +7,12 @@ export const SITE = "https://www.marian.coach";
 export const MCP_ORIGIN = "https://mcp.marian.coach";
 export const API_ORIGIN = "https://api.marian.coach";
 
-export const MCP_URL = `${MCP_ORIGIN}/mcp`;
+/** Each server's path says what it is (Marian, 2026-12-20). `/mcp` and `/mcp/mentoring` stay served as aliases:
+ *  registries and installed clients point at them, and MCP clients do not follow redirects. */
+export const MCP_PATH = "/engineering-leadership-toolkit";
+export const MCP_URL = `${MCP_ORIGIN}${MCP_PATH}`;
+export const MENTORING_MCP_URL = `${MCP_ORIGIN}/intro`;
+export const COACH_MCP_URL = `${MCP_ORIGIN}/ai-companion`;
 export const SERVER_CARD_URL = `${MCP_URL}/server-card`;
 export const API_BASE = `${API_ORIGIN}/v1/toolkit`;
 export const OPENAPI_URL = `${API_BASE}/openapi.json`;

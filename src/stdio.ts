@@ -1,5 +1,5 @@
 /**
- * Local stdio entry point: the same tools as the remote server at https://mcp.marian.coach/mcp,
+ * Local stdio entry point: the same tools as the remote server at https://mcp.marian.coach/engineering-leadership-toolkit,
  * for MCP clients and registries (Glama's build check) that start a server as a local process.
  * Same SERVICES registry, same dispatch(), same argument tolerance as src/index.ts, minus the
  * Worker-only parts (usage instrumentation, A2A, the docs page).

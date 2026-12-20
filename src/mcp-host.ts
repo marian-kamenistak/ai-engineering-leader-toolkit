@@ -1,9 +1,9 @@
 /**
- * https://mcp.marian.coach/ : the index of both marian.coach MCP servers, plus the JSON 404
+ * https://mcp.marian.coach/ : the index of the marian.coach MCP servers, plus the JSON 404
  * every other unknown path on the host gets. This Worker owns the host catch-all; the mentoring
- * Worker owns the more specific /mcp/mentoring*.
+ * Worker owns the more specific /intro* (alias /mcp/mentoring*), mc-companion owns /ai-companion*.
  */
-import { DEV_HUB, MCP_ORIGIN, MCP_URL, SERVER_CARD_URL } from "./urls";
+import { COACH_MCP_URL, DEV_HUB, MCP_ORIGIN, MCP_URL, MENTORING_MCP_URL, SERVER_CARD_URL } from "./urls";
 
 const SERVERS = [
 	{
@@ -17,19 +17,19 @@ const SERVERS = [
 	{
 		id: "mentoring",
 		name: "Mentoring with Marian",
-		description: "Price, plan and book 1:1 engineering-leadership mentoring.",
-		url: `${MCP_ORIGIN}/mcp/mentoring`,
-		server_card: `${MCP_ORIGIN}/mcp/mentoring/server-card`,
-		connect: `claude mcp add -t http marian-coach-mentoring ${MCP_ORIGIN}/mcp/mentoring`,
+		description: "Onboarding to 1:1 engineering-leadership mentoring: check the fit, get the price and plan, book the intro call or the first session.",
+		url: MENTORING_MCP_URL,
+		server_card: `${MENTORING_MCP_URL}/server-card`,
+		connect: `claude mcp add -t http marian-coach-mentoring ${MENTORING_MCP_URL}`,
 	},
 	{
-		// Served by the mc-companion Worker (route mcp.marian.coach/companion*), listed here so the index is complete.
+		// Served by the mc-companion Worker (route mcp.marian.coach/ai-companion*), listed here so the index is complete.
 		id: "marian-ai-coach",
 		name: "Marian AI coach",
 		description: "Personal AI coach for engineering leaders: reviews answers with Marian's method, keeps goals, prepares sessions. OAuth sign-in, by invitation or 32 EUR a month.",
-		url: `${MCP_ORIGIN}/companion`,
+		url: COACH_MCP_URL,
 		server_card: "https://www.marian.coach/.well-known/mcp/ai-coach/server-card.json",
-		connect: `claude mcp add -t http marian-ai-coach ${MCP_ORIGIN}/companion`,
+		connect: `claude mcp add -t http marian-ai-coach ${COACH_MCP_URL}`,
 	},
 ];
 
@@ -51,13 +51,13 @@ export function mcpIndexHtml(): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>marian.coach MCP servers</title>
-<meta name="description" content="Remote MCP servers from marian.coach: the Engineering Leadership Toolkit and Mentoring with Marian.">
+<meta name="description" content="Remote MCP servers from marian.coach: the Engineering Leadership Toolkit, Mentoring with Marian and Marian AI coach.">
 <link rel="canonical" href="${MCP_ORIGIN}/">
 <style>body{font:16px/1.6 system-ui;max-width:44rem;margin:3rem auto;padding:0 1.25rem;color:#1a1a1a}code,pre{background:#f4f4f4;border-radius:4px}code{padding:.1em .35em}pre{padding:.7em 1em;overflow-x:auto}li{margin:1.2rem 0}a{color:#0b5fa5}</style>
 </head>
 <body>
 <h1>marian.coach MCP servers</h1>
-<p>Two remote MCP servers, streamable HTTP, no key. They speak MCP 2026-07-28 and the 2025 <code>initialize</code> handshake on the same URL.</p>
+<p>Remote MCP servers, streamable HTTP. The toolkit and the mentoring server need no key; the AI coach asks you to sign in. They speak MCP 2026-07-28 and the 2025 <code>initialize</code> handshake on the same URL.</p>
 <ul>
 ${rows}
 </ul>

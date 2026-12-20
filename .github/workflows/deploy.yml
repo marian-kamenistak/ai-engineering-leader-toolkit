@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           sleep 5
           META='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"ci-smoke-check","version":"1.0"}}'
-          for url in https://mcp.marian.coach/mcp https://www.marian.coach/mcp; do
+          for url in https://mcp.marian.coach/engineering-leadership-toolkit https://mcp.marian.coach/mcp https://www.marian.coach/mcp; do
             # 2026-07-28: stateless, no session; discover then tools/list
             curl -sf -X POST "$url" \
               -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
@@ -72,7 +72,7 @@ jobs:
               -d '{"jsonrpc":"2.0","id":4,"method":"tools/list"}' | grep -q '"get_started"' \
               || { echo "::error::$url legacy tools/list missing get_started"; exit 1; }
           done
-          curl -sf https://mcp.marian.coach/mcp/server-card | grep -q 'coach.marian/eng-leadership-toolkit' \
+          curl -sf https://mcp.marian.coach/engineering-leadership-toolkit/server-card | grep -q 'coach.marian/eng-leadership-toolkit' \
             || { echo "::error::server card missing"; exit 1; }
           curl -sf https://api.marian.coach/v1/toolkit/health | grep -q '"ok"' \
             || { echo "::error::REST health failed"; exit 1; }
