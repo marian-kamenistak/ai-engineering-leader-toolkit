@@ -22,6 +22,15 @@ const SERVERS = [
 		server_card: `${MCP_ORIGIN}/mcp/mentoring/server-card`,
 		connect: `claude mcp add -t http marian-coach-mentoring ${MCP_ORIGIN}/mcp/mentoring`,
 	},
+	{
+		// Served by the mc-companion Worker (route mcp.marian.coach/companion*), listed here so the index is complete.
+		id: "marian-ai-coach",
+		name: "Marian AI coach",
+		description: "Personal AI coach for engineering leaders: reviews answers with Marian's method, keeps goals, prepares sessions. OAuth sign-in, by invitation or 32 EUR a month.",
+		url: `${MCP_ORIGIN}/companion`,
+		server_card: "https://www.marian.coach/.well-known/mcp/ai-coach/server-card.json",
+		connect: `claude mcp add -t http marian-ai-coach ${MCP_ORIGIN}/companion`,
+	},
 ];
 
 export const mcpIndexJson = () => ({
