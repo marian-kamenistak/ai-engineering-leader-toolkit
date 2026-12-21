@@ -40,6 +40,10 @@
 			"tag": "v2",
 		},
 	],
+	// Public domain-verification token for the ChatGPT app listing, served at /.well-known/openai-apps-challenge on the mcp host.
+	"vars": {
+		"OPENAI_APPS_CHALLENGE": "hL1a2vdsM5hOFjm0DBNnyZArvgDXINP_Oqxzjm7i2d8",
+	},
 	"kv_namespaces": [
 		{
 			"binding": "MCP_SESSIONS",

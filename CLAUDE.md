@@ -58,6 +58,8 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 
 ## Directory listings (Claude and ChatGPT, from 2026-12-20): keep these stable
 **Listed in the Claude Connectors Directory since 2026-12-20** (Community): https://claude.ai/directory/engineering-leadership-toolkit, server `https://mcp.marian.coach/engineering-leadership-toolkit`. The first submission (on `/mcp`) was rejected automatically: "Scores or ranks a named employee"; the server was reworked the same day. A material change to functionality, tool descriptions, data practices or the endpoint must be reported to Anthropic and a listing edit goes through review, so tell the session that holds the listing before shipping one. the ChatGPT package (`chatgpt-plugin/`) names the same address and cannot change it later. Submissions are run by the DFS session; packet `connectors-directory-packet.md`.
+
+**ChatGPT domain verification (2026-12-21):** `https://mcp.marian.coach/.well-known/openai-apps-challenge` returns one plain-text line, the token in var `OPENAI_APPS_CHALLENGE` (`wrangler.jsonc`; public by design, test in `test/hosts.test.ts`). OpenAI reads the host root and ignores paths, and this Worker owns `mcp.marian.coach/*`, so a second listing on the host (the coach) is verified here too: change the var and push. The uploaded package is in `chatgpt-plugin/` (draft 1.0.0).
 For as long as it is listed:
 - **19 MCP tools**: `get_started` and 18 from the registry. No second menu tool. `build_mentoring_business_case` stays on REST, A2A and the site wizard, and is not an MCP tool (`MCP_SERVICES` in `src/index.ts`): both directories reject a tool that sells the publisher's services.
 - Do not rename tools. Every tool keeps `title`, `annotations.title` and `readOnlyHint`.

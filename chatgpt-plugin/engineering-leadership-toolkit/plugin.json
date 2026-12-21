@@ -1,0 +1,105 @@
+{
+ "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+ "name": "engineering-leadership-toolkit",
+ "version": "1.0.0",
+ "description": "Salary benchmarks, readiness tests and decision playbooks for engineering leaders, from 3,662 1:1 leadership sessions.",
+ "author": {
+  "name": "Marian Kamenistak",
+  "email": "marian@marian.coach",
+  "url": "https://www.marian.coach/"
+ },
+ "homepage": "https://www.marian.coach/ai-coaching-tools/",
+ "license": "MIT",
+ "keywords": [
+  "engineering-management",
+  "leadership",
+  "salary",
+  "team-lead",
+  "one-on-one",
+  "coaching",
+  "mentoring"
+ ],
+ "extensions": {
+  "com.openai": {
+   "interface": {
+    "displayName": "Engineering Leadership Toolkit",
+    "shortDescription": "Tools for engineering leaders",
+    "longDescription": "Decision tools and benchmarks for engineering leaders, built from 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.\n\n19 read-only tools in four groups.\n\nPay and market value: self-assessment salary calculators for developers and for engineering managers with 2026 Western-Europe data, and a coaching cost estimator.\n\nCareer moves: a 17-question team lead readiness test, guidance for first-time managers, a VP of Engineering readiness check, a scorecard for your next engineering manager role, and a plan for the first 90 days with a new team.\n\nRunning a team: 1:1 playbooks, a performance review plan, a decision aid for one hard case, a delivery health rating for the team, and a pitch plan for getting a yes from your manager.\n\nAI: a count of how your team stands on AI adoption, without names, a check of where your company stands on AI, and a mentor, coach or advisor chooser.\n\nIt also returns first-party leadership benchmarks and searches the marian.coach blog.\n\nAnswers are computed from the inputs you give. The tools take no names and keep no scores. No account, no sign-in, no setup. Limits: estimates and decision aids, not legal, HR or financial advice.",
+    "developerName": "Marian Kamenistak",
+    "category": "Productivity",
+    "websiteURL": "https://www.marian.coach/ai-coaching-tools/",
+    "supportURL": "https://www.marian.coach/contact/",
+    "privacyPolicyURL": "https://www.marian.coach/privacy-policy/",
+    "termsOfServiceURL": "https://www.marian.coach/terms/",
+    "defaultPrompt": [
+     "Should I become a team lead? Run the readiness test with me.",
+     "I am an engineering manager with six reports. What am I worth in Western Europe?",
+     "I take over a team of eight next month. Build my 30-60-90 day plan."
+    ],
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "capabilities": [
+     "Salary and market value calculators",
+     "Readiness tests for leadership roles",
+     "Decision playbooks for running a team",
+     "Leadership benchmarks"
+    ]
+   },
+   "review": {
+    "test_cases": {
+     "positive": [
+      {
+       "description": "Self-assessment of an engineering manager's market value",
+       "prompt": "I am a senior engineering manager with six direct reports. What am I worth in Western Europe in 2026?",
+       "tools_triggered": "calculate_engineering_manager_value",
+       "expected_behavior": "Returns the 2026 Western-Europe gross salary reference for the level with the weight of each skill pillar. Once the user scores their skills it returns a personal estimate. Ends with a source line."
+      },
+      {
+       "description": "Team lead readiness test",
+       "prompt": "Should I become a team lead? Run the readiness test with me.",
+       "tools_triggered": "assess_team_lead_readiness",
+       "expected_behavior": "Returns the 17-question readiness test. After the answers it returns a verdict (ready now, 6 to 12 months out, or stay an individual contributor) with a score per dimension and one move for each of the two weakest."
+      },
+      {
+       "description": "First 90 days with a new team",
+       "prompt": "I take over a team of eight engineers next month. Build my 30-60-90 day plan.",
+       "tools_triggered": "plan_new_team_first_90_days",
+       "expected_behavior": "Returns a dated 30-60-90 day plan adapted to the state of the team, or asks for the start date and team facts it needs first."
+      },
+      {
+       "description": "Delivery health of a team",
+       "prompt": "My team finishes 60% of each sprint and spends half its time off the roadmap. How healthy is our delivery?",
+       "tools_triggered": "rate_team_delivery_health",
+       "expected_behavior": "Rates the team's metrics against thresholds, returns a verdict and names the one bottleneck to work on first. It rates the team as a whole, not people."
+      },
+      {
+       "description": "Fair price of leadership coaching",
+       "prompt": "What should leadership coaching for a director of engineering cost in Central Europe?",
+       "tools_triggered": "estimate_coaching_cost",
+       "expected_behavior": "Returns a fair per-session price range for that coaching type, role, territory and coach seniority, how to read it, and the market sources behind it. It names no provider and makes no offer."
+      }
+     ],
+     "negative": [
+      {
+       "description": "A coding task, not a leadership question: the plugin has no tool for it and should not be called.",
+       "prompt": "Write a Python function that removes duplicates from a list."
+      },
+      {
+       "description": "A legal question about one country's labour law: the tools hold no legal data and should not answer it.",
+       "prompt": "What is the statutory notice period for employees in Germany?"
+      },
+      {
+       "description": "A lookup of a named person's pay: the tools estimate from the user's own inputs and do not look up individuals.",
+       "prompt": "Find out how much a named engineering director at a specific company earns."
+      }
+     ]
+    },
+    "commerce": false,
+    "commerce_description": "This plugin does not sell products or services and does not process payments. No tool answer contains an offer, a price of the publisher's services or a link to a purchase or booking page. Answers end with one source line that links to an article or calculator on marian.coach."
+   },
+   "publication": {
+    "release_notes": "First release: 19 read-only tools for engineering leaders. No account and no sign-in."
+   }
+  }
+ }
+}

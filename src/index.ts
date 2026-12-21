@@ -336,6 +336,15 @@ export default {
 			});
 		}
 
+		// OpenAI domain verification for the ChatGPT app listing: one plain-text line at the host root.
+		// The token is public by design and lives in the OPENAI_APPS_CHALLENGE var (wrangler.jsonc).
+		const challenge = (env as { OPENAI_APPS_CHALLENGE?: string }).OPENAI_APPS_CHALLENGE;
+		if (onMcpHost && challenge && path === "/.well-known/openai-apps-challenge" && (request.method === "GET" || request.method === "HEAD")) {
+			return new Response(request.method === "HEAD" ? null : challenge, {
+				headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+			});
+		}
+
 		// Server card (SEP-2127) at <endpoint>/server-card, and the older well-known path scanners still probe.
 		if (path === "/mcp/server-card" || (onMcpHost && path === `${MCP_PATH}/server-card`) || path === "/.well-known/mcp/server-card.json") {
 			return serveServerCard(request);

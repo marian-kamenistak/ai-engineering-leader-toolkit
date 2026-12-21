@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "engineering-leadership-toolkit": {
+      "type": "streamable-http",
+      "url": "https://mcp.marian.coach/engineering-leadership-toolkit",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

@@ -21,6 +21,17 @@ describe("mcp host", () => {
 		expect(body.docs).toBe("https://www.marian.coach/developers/");
 	});
 
+	it("serves the OpenAI domain challenge as one plain-text line, only when the var is set", async () => {
+		const url = "https://mcp.marian.coach/.well-known/openai-apps-challenge";
+		const r = await worker.fetch(new Request(url), { OPENAI_APPS_CHALLENGE: "tok_123" } as unknown as Env, ctx);
+		expect(r.status).toBe(200);
+		expect(r.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+		expect(await r.text()).toBe("tok_123");
+		expect((await get(url)).status).toBe(404);
+		const www = await worker.fetch(new Request("https://www.marian.coach/.well-known/openai-apps-challenge"), { OPENAI_APPS_CHALLENGE: "tok_123" } as unknown as Env, ctx);
+		expect(www.status).toBe(404);
+	});
+
 	it("unknown paths are a 404 JSON pointing at the index", async () => {
 		const r = await get("https://mcp.marian.coach/nope");
 		expect(r.status).toBe(404);
