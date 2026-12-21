@@ -60,6 +60,13 @@ export const PRICING_EXTENSION_URI = `${ORIGIN}/extensions/pricing/v1`;
  */
 export const SCHEMA_EXTENSION_URI = `${ORIGIN}/extensions/skill-schemas/v1`;
 
+/**
+ * A2A v1.0 has no field for "other agents from this provider", and the well-known card can
+ * describe one agent only. The paid Marian AI Coach (mc-companion) is a separate agent with its
+ * own card, so it is linked here, where an agent that only fetches this card will see it.
+ */
+export const RELATED_AGENTS_EXTENSION_URI = `${ORIGIN}/extensions/related-agents/v1`;
+
 function skillFrom(s: ServiceDefinition): AgentSkill {
 	return {
 		id: s.id,
@@ -138,6 +145,25 @@ export function buildAgentCard(): AgentCard {
 					description: "JSON Schema for each skill's arguments.",
 					required: false,
 					params: schemaParams(),
+				},
+				{
+					uri: RELATED_AGENTS_EXTENSION_URI,
+					description: "Other A2A agents from marian.coach, each with its own card.",
+					required: false,
+					params: {
+						agents: [
+							{
+								name: "Marian AI Coach",
+								agentCardUrl: "https://api.marian.coach/a2a/ai-coach/agent-card.json",
+								url: "https://api.marian.coach/a2a/ai-coach",
+								description:
+									"One engineering or product leadership question in, one reviewed coaching answer out. Paid: 0.40 EUR an answer from prepaid credits (20 EUR for 50, excl. VAT), Bearer key.",
+								pricing: { model: "prepaid", amount: 0.4, currency: "EUR", per: "answer", vat: "excluded" },
+								buyUrl: "https://www.marian.coach/companion/credits",
+								termsUrl: "https://www.marian.coach/terms/#agent-credits",
+							},
+						],
+					},
 				},
 			],
 		},
