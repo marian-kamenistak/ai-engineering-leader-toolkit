@@ -4,7 +4,7 @@
  "version": "1.0.0",
  "description": "Salary benchmarks, readiness tests and decision playbooks for engineering leaders, from 3,662 1:1 leadership sessions.",
  "author": {
-  "name": "Marian Kamenistak",
+  "name": "Marian",
   "email": "marian@marian.coach",
   "url": "https://www.marian.coach/"
  },
@@ -25,7 +25,7 @@
     "displayName": "Engineering Leadership Toolkit",
     "shortDescription": "Tools for engineering leaders",
     "longDescription": "Decision tools and benchmarks for engineering leaders, built from 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.\n\n19 read-only tools in four groups.\n\nPay and market value: self-assessment salary calculators for developers and for engineering managers with 2026 Western-Europe data, and a coaching cost estimator.\n\nCareer moves: a 17-question team lead readiness test, guidance for first-time managers, a VP of Engineering readiness check, a scorecard for your next engineering manager role, and a plan for the first 90 days with a new team.\n\nRunning a team: 1:1 playbooks, a performance review plan, a decision aid for one hard case, a delivery health rating for the team, and a pitch plan for getting a yes from your manager.\n\nAI: a count of how your team stands on AI adoption, without names, a check of where your company stands on AI, and a mentor, coach or advisor chooser.\n\nIt also returns first-party leadership benchmarks and searches the marian.coach blog.\n\nAnswers are computed from the inputs you give. The tools take no names and keep no scores. No account, no sign-in, no setup. Limits: estimates and decision aids, not legal, HR or financial advice.",
-    "developerName": "Marian Kamenistak",
+    "developerName": "Marian, marian.coach",
     "category": "Productivity",
     "websiteURL": "https://www.marian.coach/ai-coaching-tools/",
     "supportURL": "https://www.marian.coach/contact/",
