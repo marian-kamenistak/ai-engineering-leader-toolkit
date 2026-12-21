@@ -1,7 +1,7 @@
 {
  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
  "name": "engineering-leadership-toolkit",
- "version": "1.0.0",
+ "version": "1.0.1",
  "description": "Salary benchmarks, readiness tests and decision playbooks for engineering leaders, from 3,662 1:1 leadership sessions.",
  "author": {
   "name": "Marian",
@@ -28,7 +28,7 @@
     "developerName": "Marian, marian.coach",
     "category": "Productivity",
     "websiteURL": "https://www.marian.coach/ai-coaching-tools/",
-    "supportURL": "https://www.marian.coach/contact/",
+    "supportURL": "https://www.marian.coach/about/",
     "privacyPolicyURL": "https://www.marian.coach/privacy-policy/",
     "termsOfServiceURL": "https://www.marian.coach/terms/",
     "defaultPrompt": [
