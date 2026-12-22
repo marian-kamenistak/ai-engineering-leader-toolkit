@@ -1,13 +1,8 @@
 # eng-leadership-toolkit
 
 ## What this is
-<<<<<<< HEAD
-Remote, authless MCP server for the **mc** stream at `https://www.marian.coach/mcp`
-(npm name `ai-engineering-leader-toolkit`). 21 tools (11 from the mentoring data, 10 wave-1 tools each grounded in one published post, one file per tool in `src/tools/`; `search_marian_blog` reads `src/generated/blog-index.json`, rebuilt with `node scripts/build-blog-index.mjs` when the blog changes). The first eleven:
-=======
 Remote, authless MCP server for the **mc** stream at `https://mcp.marian.coach/engineering-leadership-toolkit` (alias `www.marian.coach/mcp`; REST `api.marian.coach/v1/toolkit`, A2A `api.marian.coach/a2a/toolkit`)
-(npm name `ai-engineering-leader-toolkit`). Ten tools grounded in Marian's mentoring data:
->>>>>>> origin/main
+(npm name `ai-engineering-leader-toolkit`). 19 MCP tools: `get_started` plus 18 from the `SERVICES` registry (`build_mentoring_business_case` is REST and A2A only, see "Directory listings"). Tools added after the first wave live one file per tool in `src/tools/`; `search_marian_blog` reads `src/generated/blog-index.json`, rebuilt with `node scripts/build-blog-index.mjs` when the blog changes. The core ones:
 `get_started` (routes a greeting/test/unclear message to the right tool below), salary
 calculators, team-lead readiness, benchmarks, mentor/coach chooser, 1:1 playbooks,
 first-time-manager guidance, mentoring business case, coaching cost. `GET /mcp/business-case`
@@ -41,13 +36,8 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 ## Definition of done
 - [ ] `npm test` and `npm run type-check` exit 0
 - [ ] `wrangler deploy` exits 0
-<<<<<<< HEAD
-- [ ] `tools/list` POST to `https://www.marian.coach/mcp` returns 21 tools; GET returns 200 HTML docs
-- [ ] `GET https://www.marian.coach/mcp/business-case?lang=en` returns 200 JSON
-=======
-- [ ] `tools/list` POST to `https://mcp.marian.coach/engineering-leadership-toolkit` (and the www alias) returns 11 tools in both protocol eras; GET returns 200 HTML docs
-- [ ] `GET https://mcp.marian.coach/mcp/business-case?lang=en` returns 200 JSON
->>>>>>> origin/main
+- [ ] `tools/list` POST to `https://mcp.marian.coach/engineering-leadership-toolkit` (and the alias `https://www.marian.coach/mcp`) returns 19 tools in both protocol eras; GET returns 200 HTML docs
+- [ ] `GET https://mcp.marian.coach/mcp/business-case?lang=en` (and the www alias) returns 200 JSON
 - [ ] `wrangler tail --format json` for 60s: zero `console.error`, zero exceptions
 - [ ] `/mcp/mentoring` still routes to `mentoring-inquiry-builder`
 - [ ] `src/mcp-usage.ts` and `src/mcp-tolerant.ts` stay byte-identical to `mentoring-inquiry-builder`
