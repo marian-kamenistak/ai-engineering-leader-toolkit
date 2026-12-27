@@ -114,7 +114,7 @@ export function buildAgentCard(): AgentCard {
 	return {
 		name: "Engineering Leadership Toolkit",
 		description:
-			"Agent-callable tools from Marian's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates for one person or a whole team with an AI coach, and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.",
+			"Agent-callable tools from Marian's mentoring practice at marian.coach: developer and engineering-manager salary models, a calibrated team-lead readiness test, 1:1 playbooks, coaching-cost estimates for one person or a whole team with an AI coach, and first-party leadership benchmarks — grounded in 3,662 1:1 leadership sessions with 360 engineering leaders since 2019.",
 		version: VERSION,
 		iconUrl: `${ORIGIN}/favicon-192x192.webp`,
 		documentationUrl: `${ORIGIN}/ai-coaching-tools/`,

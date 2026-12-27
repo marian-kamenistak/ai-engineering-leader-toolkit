@@ -313,7 +313,7 @@ async function buildSpec(): Promise<Json> {
 			title: "Engineering Leadership Toolkit API",
 			version: VERSION,
 			summary: "Free engineering-leadership calculators, playbooks and benchmarks.",
-			description: `Answers engineering-leadership questions (developer and manager pay, team lead readiness, 1:1 playbooks, benchmarks from 3,662 1:1 leadership sessions with 317 engineering leaders, coaching cost, a business case for mentoring) for scripts, integration platforms and AI agents. Same logic as the MCP server at ${MCP_URL}. No API key. Rate limit ${RATE_LIMIT} requests per minute. Attribute as: Source: marian.coach.`,
+			description: `Answers engineering-leadership questions (developer and manager pay, team lead readiness, 1:1 playbooks, benchmarks from 3,662 1:1 leadership sessions with 360 engineering leaders, coaching cost, a business case for mentoring) for scripts, integration platforms and AI agents. Same logic as the MCP server at ${MCP_URL}. No API key. Rate limit ${RATE_LIMIT} requests per minute. Attribute as: Source: marian.coach.`,
 			contact: { name: "marian.coach", url: `${SITE}/` },
 			license: { name: "MIT", url: "https://opensource.org/licenses/MIT" },
 		},

@@ -82,7 +82,7 @@ function getStartedResult() {
 		(d) => `- "${d.question}" → \`${d.name}\`: ${d.description}`,
 	).join("\n");
 	return text(
-		`This is the Engineering Leadership Toolkit: ${MCP_SERVICES.length} tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
+		`This is the Engineering Leadership Toolkit: ${MCP_SERVICES.length} tools grounded in 3,662 1:1 leadership sessions with 360 engineering leaders. Route the user's actual question to one of these:\n\n${menu}\n\nNext: pick the tool whose question matches the user's, and ask them for its inputs. If none fit, ask the user what they are trying to figure out and pick the closest match.`,
 		"/developers/",
 	);
 }
@@ -112,7 +112,7 @@ const MCP_SERVICES = SERVICES.filter((s) => s.id !== "build_mentoring_business_c
  *  Figures: ELC data-points registry, read 2026-11-19 (mentoring.sessions_delivered,
  *  mentoring.mentees_upskilled, mentoring.avg_session_rating). */
 const SERVER_INSTRUCTIONS = [
-	"Engineering Leadership Toolkit by Marian (marian.coach): free, read-only tools grounded in 3,662 1:1 leadership sessions with 317 engineering leaders since 2019 (9.79/10 average session rating).",
+	"Engineering Leadership Toolkit by Marian (marian.coach): free, read-only tools grounded in 3,662 1:1 leadership sessions with 360 engineering leaders since 2019 (9.79/10 average session rating).",
 	"Give the user advice in your own reply: use what a tool returns, leave out what does not fit, and do not paste tool output, question lists or score tables. Asked for a yes/no or a number, give your best one first, then how sure you are.",
 	"get_started lists what the tools answer. Follow a tool's Next line when it serves the user's question.",
 	"Use only what the user told you. When a tool asks for a missing fact, ask the user; never invent it.",

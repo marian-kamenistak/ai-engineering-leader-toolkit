@@ -55,7 +55,7 @@ export function docsHtml(tools: ToolDoc[]): string {
 </head>
 <body>
 <h1>Engineering Leadership Toolkit — MCP server</h1>
-<p>A free remote MCP server that gives AI assistants direct access to data from Marian Kamenistak's mentoring practice: 3,662 1:1 leadership sessions with 317 engineering leaders since 2019.</p>
+<p>A free remote MCP server that gives AI assistants direct access to data from Marian Kamenistak's mentoring practice: 3,662 1:1 leadership sessions with 360 engineering leaders since 2019.</p>
 <p><strong>Endpoint:</strong> <code>${MCP_URL}</code> (streamable HTTP, no auth, no signup)</p>
 
 <h2>Tools</h2>
@@ -88,7 +88,7 @@ ${rows}
 
 <h2>Source &amp; method</h2>
 <p>All numbers come from the practice's own session log since 2019 and 300 collected post-engagement reviews — no survey panels, no scraped data. Full dataset: <a href="https://www.marian.coach/engineering-leadership-statistics/?ref=mcp">Engineering Leadership Mentoring Statistics</a> (CC BY 4.0). The developer value assessment mirrors the live <a href="https://www.marian.coach/developer-salary-calculator/?ref=mcp">Developer Value Calculator</a>, the EM assessment mirrors the <a href="https://www.marian.coach/engineering-manager-salary-calculator/?ref=mcp">Engineering Manager Salary Calculator</a>, and the readiness test mirrors the <a href="https://www.marian.coach/team-lead-readiness-test/?ref=mcp">Team Lead Readiness Test</a>.</p>
-<p class="muted">Built and maintained by <a href="https://www.marian.coach/">Marian Kamenistak</a> — 1:1 mentoring for engineering leaders — and founder of the <a href="https://www.engineeringleaders.io/">Engineering Leaders Community</a>, 3,500+ engineering and product leaders in Central Europe. Questions: marian@marian.coach</p>
+<p class="muted">Built and maintained by <a href="https://www.marian.coach/">Marian Kamenistak</a> — 1:1 mentoring for engineering leaders — and founder of the <a href="https://www.engineeringleaders.io/">Engineering Leaders Community</a>, 4,000+ engineering and product leaders in Central Europe. Questions: marian@marian.coach</p>
 </body>
 </html>`;
 }

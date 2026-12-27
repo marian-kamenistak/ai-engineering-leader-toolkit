@@ -17,7 +17,7 @@ export const BENCHMARKS = {
 		// Figures from the ELC data-points registry (read 2026-11-19): mentoring.sessions_delivered,
 		// mentoring.mentees_upskilled, mentoring.avg_session_rating, elc_community.members.
 		"3,662 1:1 leadership sessions since 2019",
-		"317 engineering leaders mentored, leading teams in 17+ countries",
+		"360 engineering leaders mentored, leading teams in 17+ countries",
 		"74% of clients come from referrals",
 		"9.2/10 NPS across the mentoring practice; 9.79/10 average session rating (mentees rate every session right after it)",
 	],

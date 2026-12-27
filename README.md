@@ -9,7 +9,7 @@
 "What is this developer worth on the market?"
 "Should I become a team lead, or stay IC?"
 
-Your AI already gets asked these. Now it can answer with first-party data from 3,662 1:1 leadership sessions with 317 engineering leaders in 17+ countries, instead of guessing.
+Your AI already gets asked these. Now it can answer with first-party data from 3,662 1:1 leadership sessions with 360 engineering leaders in 17+ countries, instead of guessing.
 
 This is a remote MCP server. No install, no API key. One URL:
 
@@ -123,7 +123,7 @@ npx wrangler deploy   # ship it
 
 ## Author
 
-Marian Kamenistak ([marian.coach](https://www.marian.coach/)). 20+ years in software, former VP of Engineering at Mews (grew engineering from 25 to 110+ people through Series C), now mentors engineering leaders full-time and founded the [Engineering Leaders Community](https://www.engineeringleaders.io/), 3,500+ engineering and product leaders in Central Europe.
+Marian Kamenistak ([marian.coach](https://www.marian.coach/)). 20+ years in software, former VP of Engineering at Mews (grew engineering from 25 to 110+ people through Series C), now mentors engineering leaders full-time and founded the [Engineering Leaders Community](https://www.engineeringleaders.io/), 4,000+ engineering and product leaders in Central Europe.
 
 Found it useful? A star helps other engineering leaders' AIs find it too.
 
