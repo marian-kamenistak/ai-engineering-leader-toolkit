@@ -123,7 +123,7 @@ npx wrangler deploy   # ship it
 
 ## Author
 
-Marian Kamenistak ([marian.coach](https://www.marian.coach/)). 20+ years in software, former VP of Engineering at Mews (grew engineering from 25 to 100 people through Series C), now mentors engineering leaders full-time and founded the [Engineering Leaders Community](https://www.engineeringleaders.io/), 3,500+ engineering and product leaders in Central Europe.
+Marian Kamenistak ([marian.coach](https://www.marian.coach/)). 20+ years in software, former VP of Engineering at Mews (grew engineering from 25 to 110+ people through Series C), now mentors engineering leaders full-time and founded the [Engineering Leaders Community](https://www.engineeringleaders.io/), 3,500+ engineering and product leaders in Central Europe.
 
 Found it useful? A star helps other engineering leaders' AIs find it too.
 
