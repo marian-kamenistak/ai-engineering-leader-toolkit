@@ -2,7 +2,7 @@
 
 ## What this is
 Remote, authless MCP server for the **mc** stream at `https://mcp.marian.coach/engineering-leadership-toolkit` (alias `www.marian.coach/mcp`; REST `api.marian.coach/v1/toolkit`, A2A `api.marian.coach/a2a/toolkit`)
-(npm name `ai-engineering-leader-toolkit`). 19 MCP tools: `get_started` plus 18 from the `SERVICES` registry (`build_mentoring_business_case` is REST and A2A only, see "Directory listings"). Tools added after the first wave live one file per tool in `src/tools/`; `search_marian_blog` reads `src/generated/blog-index.json`, rebuilt with `node scripts/build-blog-index.mjs` when the blog changes. The core ones:
+(npm name `ai-engineering-leader-toolkit`). 20 MCP tools: `get_started` plus 19 from the `SERVICES` registry (`build_mentoring_business_case` is REST and A2A only, see "Directory listings"). Tools added after the first wave live one file per tool in `src/tools/`; `search_marian_blog` reads `src/generated/blog-index.json`, rebuilt with `node scripts/build-blog-index.mjs` when the blog changes. The core ones:
 `get_started` (routes a greeting/test/unclear message to the right tool below), salary
 calculators, team-lead readiness, benchmarks, mentor/coach chooser, 1:1 playbooks,
 first-time-manager guidance, mentoring business case, coaching cost. `GET /mcp/business-case`
@@ -29,6 +29,7 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 | Data | Lives in | Id / path |
 |---|---|---|
 | Calculators / readiness test | mirror the live marian.coach pages | `/developer-salary-calculator/`, `/engineering-manager-salary-calculator/`, `/team-lead-readiness-test/` |
+| Engineering manager self-assessment | `src/em-assessment.ts`, mirrored by hand from mc-web `src/data/em-assessment.ts` + `src/lib/em-assessment*.ts` | `/engineering-manager-assessment/` |
 | Benchmarks (CC BY 4.0) | marian.coach | `/engineering-leadership-statistics/` |
 | Registry metadata | `server.json`, `mcp.json`, `LAUNCH-STATUS.md`, `REGISTRATION-MANUAL-2026-08-09.md` | |
 | Secrets | Worker-only, no `.op-secrets`: `MCP_USAGE_SLACK_CHANNEL`, `SLACK_BOT_TOKEN_ELC`, `SLACK_WEBHOOK_URL` (`wrangler secret list`, 2026-08-30) | PostHog key is not a secret — public `posthogKey: "phc_…"` literal in `src/index.ts` |
@@ -36,7 +37,7 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 ## Definition of done
 - [ ] `npm test` and `npm run type-check` exit 0
 - [ ] `wrangler deploy` exits 0
-- [ ] `tools/list` POST to `https://mcp.marian.coach/engineering-leadership-toolkit` (and the alias `https://www.marian.coach/mcp`) returns 19 tools in both protocol eras; GET returns 200 HTML docs
+- [ ] `tools/list` POST to `https://mcp.marian.coach/engineering-leadership-toolkit` (and the alias `https://www.marian.coach/mcp`) returns 20 tools in both protocol eras; GET returns 200 HTML docs
 - [ ] `GET https://mcp.marian.coach/mcp/business-case?lang=en` (and the www alias) returns 200 JSON
 - [ ] `wrangler tail --format json` for 60s: zero `console.error`, zero exceptions
 - [ ] `/mcp/mentoring` still routes to `mentoring-inquiry-builder`
@@ -52,7 +53,7 @@ CI deploys on every push to `main` (`.github/workflows/deploy.yml`, ops-automati
 
 **ChatGPT domain verification (2026-12-21):** `https://mcp.marian.coach/.well-known/openai-apps-challenge` returns one plain-text line, the token in var `OPENAI_APPS_CHALLENGE` (`wrangler.jsonc`; public by design, test in `test/hosts.test.ts`). OpenAI reads the host root and ignores paths, and this Worker owns `mcp.marian.coach/*`, so a second listing on the host (the coach) is verified here too: change the var and push. The uploaded package is in `chatgpt-plugin/` (draft 1.0.0).
 For as long as it is listed:
-- **19 MCP tools**: `get_started` and 18 from the registry. No second menu tool. `build_mentoring_business_case` stays on REST, A2A and the site wizard, and is not an MCP tool (`MCP_SERVICES` in `src/index.ts`): both directories reject a tool that sells the publisher's services.
+- **20 MCP tools** (`assess_engineering_manager` added 2027-01-02, Marian approved): `get_started` and 19 from the registry. No second menu tool. `build_mentoring_business_case` stays on REST, A2A and the site wizard, and is not an MCP tool (`MCP_SERVICES` in `src/index.ts`): both directories reject a tool that sells the publisher's services.
 - Do not rename tools. Every tool keeps `title`, `annotations.title` and `readOnlyHint`.
 - Descriptions and parameter texts are function-only: what it computes, from which inputs, what it returns, limits. No site, no session counts, no person's name, no instruction to the model, no mention of other tools. Attribution lives in the answer's one Source line and in the first line of the server instructions.
 - No tool takes a person's name or scores a named person. `sort_team_ai_adoption` takes unnamed entries and returns counts; the calculators and readiness tests are self-assessments.

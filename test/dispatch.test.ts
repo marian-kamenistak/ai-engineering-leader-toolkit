@@ -126,6 +126,7 @@ describe("every service answers its own declared schema", () => {
 		calculate_developer_value: { level: "senior" },
 		calculate_engineering_manager_value: { level: "em" },
 		assess_team_lead_readiness: {},
+		assess_engineering_manager: {},
 		get_engineering_leadership_benchmarks: {},
 		choose_mentor_coach_or_advisor: {},
 		get_one_on_one_playbook: { situation: "first-session" },

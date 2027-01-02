@@ -110,7 +110,7 @@ describe("tools/list", () => {
 			expect(typeof t.annotations?.readOnlyHint, t.name).toBe("boolean");
 		}
 	});
-	it("advertises nineteen tools: one menu and eighteen that answer, every field optional", async () => {
+	it("advertises twenty tools: one menu and nineteen that answer, every field optional", async () => {
 		const { tools } = await client.listTools();
 		expect(tools.map((t) => t.name)).toEqual([
 			"get_started",
@@ -132,6 +132,7 @@ describe("tools/list", () => {
 			"sort_team_ai_adoption",
 			"plan_ai_transformation",
 			"search_marian_blog",
+			"assess_engineering_manager",
 		]);
 		for (const t of tools) expect(t.inputSchema.required ?? [], t.name).toEqual([]);
 	});
@@ -187,6 +188,20 @@ describe("tolerant argument parsing", () => {
 		expect(r.content[0].text).toContain("readiness verdict:");
 		expect(r.content[0].text).toContain("https://www.marian.coach/blog/guide-to-leading-your-new-dev-team/");
 		expect(r.content[0].text).not.toContain("the-first-90-days-as-engineering-manager");
+	});
+});
+
+describe("engineering manager self-assessment over the MCP transport", () => {
+	it("admits letters, numbers and string numbers in one answers record", async () => {
+		const ids = ["oo", "fb", "co", "de", "pe", "cl", "in", "ch", "se"].flatMap((k) => [1, 2, 3].map((i) => `${k}${i}`));
+		const answers: Record<string, unknown> = Object.fromEntries(ids.map((id) => [id, "3"]));
+		const r = await call("assess_engineering_manager", { answers: { ...answers, oo2: 3 } });
+		expect(r.isError).toBeFalsy();
+		expect(r.content[0].text).toMatch(/^Mid-level engineering manager: overall 3\.0/);
+		const letters = await call("assess_engineering_manager", { answers: { ...answers, oo1: "B" } });
+		expect(letters.content[0].text).toContain("engineering manager: overall");
+		const probe = await call("assess_engineering_manager", {});
+		expect(probe.content[0].text).toContain("se3. ");
 	});
 });
 

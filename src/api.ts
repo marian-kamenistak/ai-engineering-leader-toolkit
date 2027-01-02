@@ -74,6 +74,7 @@ const EXAMPLE_INPUT: Record<string, Record<string, unknown>> = {
 	calculate_developer_value: { level: "senior" },
 	calculate_engineering_manager_value: { level: "em" },
 	assess_team_lead_readiness: {},
+	assess_engineering_manager: { area: "oo" },
 	get_engineering_leadership_benchmarks: { topic: "team-health-thresholds" },
 	choose_mentor_coach_or_advisor: { situation: "I just became a manager and want someone who has done the job" },
 	get_one_on_one_playbook: { situation: "underperformance" },
@@ -107,6 +108,8 @@ const WHEN_TO_USE: Record<string, string> = {
 		"Use when someone asks what an engineering manager or director is worth or should earn. Needs a level; track and scores are optional. For developers use calculate_developer_value.",
 	assess_team_lead_readiness:
 		"Use for 'should I become a team lead?'. Call with no body to get the 17 questions, then call again with all 17 answers for the verdict and top-2 gaps.",
+	assess_engineering_manager:
+		"Use when an engineering manager asks how good they are at the job. Call with no body (or an area) for the questions, then with all 27 answers for the level, gaps and 90-day plan. Self-assessment only.",
 	get_engineering_leadership_benchmarks:
 		"Use when someone needs citable benchmarks: sprint completion, roadmap share, manager time per report, mentee mix, topic demand. Optional topic narrows it; default is all.",
 	choose_mentor_coach_or_advisor:

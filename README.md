@@ -26,6 +26,7 @@ Speaks MCP 2026-07-28 (stateless, `server/discover`) and the 2025 `initialize` h
 | `calculate_developer_value`             | What is this developer worth? Scores 15 skills across 5 pillars, returns level + 2026 Western-Europe salary estimate                                                                 |
 | `calculate_engineering_manager_value`   | What is this engineering manager worth? Scores 15 leadership skills across 5 pillars, weighted by level, returns Team Lead → Director/VP level + 2026 Western-Europe salary estimate |
 | `assess_team_lead_readiness`            | Should I become a team lead? 17 questions, 6 dimensions, a straight verdict (ready now / 6-12 months out / stay IC) + top-2 gaps with one move each                                  |
+| `assess_engineering_manager`            | How good am I as an engineering manager? Self-assessment: 27 situation questions, 9 areas, level junior / mid / senior, three strengths, three gaps and a 90-day plan. A development tool, not a validated psychometric test |
 | `get_engineering_leadership_benchmarks` | What's healthy? Sprint completion, roadmap %, manager time per report, mentee mix, 2025 topic demand. CC BY 4.0, citable                                                             |
 | `choose_mentor_coach_or_advisor`        | Mentor, coach, or advisor? All three compared + a three-question self-test                                                                                                           |
 | `get_one_on_one_playbook`               | How do I run this 1:1? Real session templates: first session, underperformance, promotion to EM, better 1:1s, career move                                                            |
@@ -97,6 +98,7 @@ Every response is grounded in Marian Kamenistak's mentoring practice, not model 
 
 - The calculators mirror the live [developer value calculator](https://www.marian.coach/developer-salary-calculator/?ref=github) and [engineering manager salary calculator](https://www.marian.coach/engineering-manager-salary-calculator/?ref=github)
 - The readiness test mirrors the live [team lead readiness test](https://www.marian.coach/team-lead-readiness-test/?ref=github)
+- The engineering manager self-assessment mirrors the live [engineering manager assessment](https://www.marian.coach/engineering-manager-assessment/?ref=github)
 - Benchmarks come from the published [engineering leadership statistics](https://www.marian.coach/engineering-leadership-statistics/?ref=github), licensed CC BY 4.0
 - Playbooks are the actual session templates used across 3,662 sessions
 
