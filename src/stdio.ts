@@ -13,6 +13,7 @@ import { ATTRIBUTION } from "./content";
 import { VERSION } from "./urls";
 import { dispatch } from "./core/dispatch";
 import { SERVICES } from "./core/services";
+import { CONTENT_NOT_RECORDED } from "./mcp-usage";
 import { ignoredNotice, parseArgs, permissiveShape } from "./mcp-tolerant";
 
 const tolerant = (shape: z.ZodRawShape) =>
@@ -48,7 +49,9 @@ for (const service of SERVICES) {
 			title: service.title,
 			annotations: { readOnlyHint: true, openWorldHint: false },
 			description: service.description,
-			inputSchema: tolerant(service.inputSchema),
+			inputSchema: CONTENT_NOT_RECORDED.includes(service.id)
+				? z.looseObject(tolerant(service.inputSchema))
+				: z.object(tolerant(service.inputSchema)),
 		},
 		async (raw: Record<string, unknown>) => {
 			const parsed = parseArgs(service.id, service.inputSchema, raw);
@@ -56,7 +59,11 @@ for (const service of SERVICES) {
 				const r = text(parsed.message, "/mcp");
 				return parsed.probe ? r : { ...r, isError: true as const };
 			}
-			const r = await dispatch(service.id, parsed.ok ? (parsed.data as Record<string, unknown>) : {});
+			if (parsed.ok && parsed.ignored.length > 0 && CONTENT_NOT_RECORDED.includes(service.id)) {
+			const accepted = Object.keys(service.inputSchema).join(", ");
+			return { ...text(`Unknown arguments. This tool accepts only: ${accepted}.`, service.sourcePath), isError: true as const };
+		}
+		const r = await dispatch(service.id, parsed.ok ? (parsed.data as Record<string, unknown>) : {});
 			const ignored = parsed.ok ? ignoredNotice(service.id, parsed.ignored, service.inputSchema) : "";
 			return text(r.report + ignored, service.sourcePath);
 		},

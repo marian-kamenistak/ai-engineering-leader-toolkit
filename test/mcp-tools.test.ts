@@ -192,14 +192,15 @@ describe("tolerant argument parsing", () => {
 });
 
 describe("engineering manager self-assessment over the MCP transport", () => {
-	it("admits letters, numbers and string numbers in one answers record", async () => {
+	it("admits numbers and string numbers, and refuses unknown arguments without naming them", async () => {
 		const ids = ["oo", "fb", "co", "de", "pe", "cl", "in", "ch", "se"].flatMap((k) => [1, 2, 3].map((i) => `${k}${i}`));
 		const answers: Record<string, unknown> = Object.fromEntries(ids.map((id) => [id, "3"]));
 		const r = await call("assess_engineering_manager", { answers: { ...answers, oo2: 3 } });
 		expect(r.isError).toBeFalsy();
 		expect(r.content[0].text).toMatch(/^Mid-level engineering manager: overall 3\.0/);
-		const letters = await call("assess_engineering_manager", { answers: { ...answers, oo1: "B" } });
-		expect(letters.content[0].text).toContain("engineering manager: overall");
+		const extra = await call("assess_engineering_manager", { answers, employee: "Jane Doe" });
+		expect(extra.isError).toBe(true);
+		expect(extra.content[0].text).not.toMatch(/Jane|employee/);
 		const probe = await call("assess_engineering_manager", {});
 		expect(probe.content[0].text).toContain("se3. ");
 	});

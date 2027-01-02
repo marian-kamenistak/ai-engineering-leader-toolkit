@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import {
+	CONTENT_NOT_RECORDED,
 	geoFromRequest,
 	instrumentMcpUsage,
 	type McpGeo,
@@ -181,11 +182,19 @@ export function buildServer(env: Env, waitUntil: (p: Promise<unknown>) => void, 
 				title: service.title,
 				annotations: { ...READ_ONLY },
 				description: service.description,
-				inputSchema: tolerant(service.inputSchema),
+				// The SDK drops unknown keys before the handler runs. Where they must be refused, let them through to it.
+				inputSchema: CONTENT_NOT_RECORDED.includes(service.id)
+					? z.looseObject(tolerant(service.inputSchema))
+					: z.object(tolerant(service.inputSchema)),
 			},
 			async (raw: Record<string, unknown>) => {
 				const parsed = parseArgs(service.id, service.inputSchema, raw);
 				if (!parsed.ok && !(parsed.probe && acceptsNoArgs)) return guidance(parsed);
+				// Where content is not recorded, unknown arguments are refused, not ignored, and not named back.
+				if (parsed.ok && parsed.ignored.length > 0 && CONTENT_NOT_RECORDED.includes(service.id)) {
+					const accepted = Object.keys(service.inputSchema).join(", ");
+					return { ...text(`Unknown arguments. This tool accepts only: ${accepted}.`, service.sourcePath), isError: true as const };
+				}
 				const r = await dispatch(
 					service.id,
 					parsed.ok ? (parsed.data as Record<string, unknown>) : {},

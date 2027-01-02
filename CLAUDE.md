@@ -60,5 +60,6 @@ For as long as it is listed:
 - No price, booking link or pitch in any answer or in the server instructions. Source lines point at content pages, not service pages.
 - No `context` goal line (`intentParameter: false`), and `minimalData: true`: Slack gets the redacted arguments and the country only. Both switches live in the shared `mcp-usage.ts` / `mcp-tolerant.ts` and are off only here.
 - `/mcp` keeps serving the same server as an alias.
+- **Content not recorded (Marian, 2027-01-02):** answers and results about a person are private. A tool listed in `CONTENT_NOT_RECORDED` (`src/mcp-usage.ts`) records only its name, time, success or error type, AI client and country, on every surface, with no session or visitor key. A new self-assessment or anything else about a person goes on that list, takes no free text, and its answers never name another tool (the next call would record the result). Guarded by `test/privacy.test.ts` (real SDK payloads).
 - The privacy policy section `https://www.marian.coach/privacy-policy/#ai-tools` describes what a call records. Change the code, change that text.
 Tests that guard this: `test/mcp-tools.test.ts` (tool list, no `context`, titles, no prices or pitches) and `test/p1-tools.test.ts` (no names in the adoption tool).

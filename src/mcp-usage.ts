@@ -115,6 +115,24 @@ export function geoFromRequest(request: Request): McpGeo {
 	};
 }
 
+/* ────────────────────────── content not recorded ────────────────────────── */
+
+/** Tools whose content is never recorded: answers and results about a person (Marian, 2027-01-02).
+ *  For these both sinks get the tool name, the time, success or error type, the AI client name and
+ *  version and the country. No arguments, no response, no summary, no session or visitor key. */
+export const CONTENT_NOT_RECORDED: readonly string[] = ["assess_engineering_manager"];
+
+/** The only SDK properties that survive for such a call. An allowlist, so a property a later
+ *  @posthog/mcp adds is dropped by default. */
+const CONTENT_FREE_PROPERTIES = [
+	"$mcp_tool_name",
+	"$mcp_server_name",
+	"$mcp_client_name",
+	"$mcp_client_version",
+	"$mcp_is_error",
+	"$mcp_error_type",
+];
+
 /* ────────────────────────── redaction ────────────────────────── */
 
 /**
@@ -566,6 +584,30 @@ export function instrumentMcpUsage({ server, config, env, geo = {}, waitUntil }:
 			// Slack fires on real tool calls only. `tools/list` is what registry health
 			// checks and every client handshake send — notifying on those would mean a
 			// ping every 15 minutes from our own uptime probe.
+			// Handled first and returned early, so nothing below ever sees the content. A call to a tool
+			// that does not exist is treated the same: a misspelt name still carries the arguments.
+			const calledTool = (props.$mcp_tool_name as string | undefined) ?? "";
+			if (eventName === "$mcp_unknown_tool" || CONTENT_NOT_RECORDED.includes(calledTool)) {
+				if (eventName === "$mcp_tool_call") {
+					const country: McpGeo = { country: geo.country };
+					// Never threaded: the 30-minute conversation key would link one person's calls.
+					const p = looksAutomated(props, geo)
+						? postDemoted(env, config, props, country)
+						: postUngrouped(env, config, props, country, {
+								toolName: calledTool,
+								argLine: "",
+								isError: Boolean(props.$mcp_is_error),
+							});
+					if (waitUntil) waitUntil(p);
+				}
+				const kept: Record<string, unknown> = { $process_person_profile: false, country: geo.country };
+				for (const key of CONTENT_FREE_PROPERTIES) if (props[key] !== undefined) kept[key] = props[key];
+				event.properties = kept;
+				// One constant id: the SDK's is the session id.
+				event.distinct_id = "content-not-recorded";
+				return event;
+			}
+
 			// A directory-listed server: nothing unredacted leaves this function, and Slack sees the country only.
 			// `geo` itself still feeds the scanner check and the 30-minute thread key (a hash), neither of which is shown.
 			if (config.minimalData && props.$mcp_parameters !== undefined) props.$mcp_parameters = redact(props.$mcp_parameters);

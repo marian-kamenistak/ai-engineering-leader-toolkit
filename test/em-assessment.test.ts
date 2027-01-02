@@ -5,7 +5,7 @@ import { DIMENSIONS, FAIR_USE, SAMPLE_SCORES } from "../src/em-assessment";
 const ID = "assess_engineering_manager";
 const run = (args: Record<string, unknown> = {}) => dispatch(ID, args);
 const ids = DIMENSIONS.flatMap((d) => d.questions.map((q) => q.id));
-const all = (v: number | string) => Object.fromEntries(ids.map((id) => [id, v]));
+const all = (v: number) => Object.fromEntries(ids.map((id) => [id, v]));
 
 describe("content mirror", () => {
 	it("has 27 questions in 9 areas, each with options scored 1 to 4", () => {
@@ -55,17 +55,19 @@ describe("scoring", () => {
 	});
 });
 
-describe("letters follow the listed, mixed order", () => {
-	it("the letter of the listed option scores what that option is worth", async () => {
+describe("listed numbers", () => {
+	it("every option is listed with the number that scores it, in the mixed order", async () => {
 		const listed = (await run()).report;
-		const answers: Record<string, string> = {};
-		for (const q of DIMENSIONS.flatMap((d) => d.questions)) {
-			const block = listed.slice(listed.indexOf(`${q.id}. `));
-			const best = q.options.find((o) => o.score === 4)!.text;
-			answers[q.id] = block.slice(0, block.indexOf(`) ${best}`)).slice(-1);
+		for (const q of DIMENSIONS.flatMap((d) => d.questions))
+			for (const o of q.options) expect(listed).toContain(`[${o.score}] ${o.text}`);
+	});
+
+	it("never asks for identity and never passes a result to another tool", async () => {
+		for (const args of [{}, { answers: all(2) }]) {
+			const r = (await run(args)).report;
+			expect(r).not.toMatch(/search_marian_blog|plan_performance_review|plan_influence_pitch/);
+			expect(r).not.toMatch(/your (name|email|e-mail|company)/i);
 		}
-		expect(new Set(Object.values(answers)).size).toBeGreaterThan(1);
-		expect((await run({ answers })).data?.overall).toBe(4);
 	});
 });
 
@@ -93,10 +95,9 @@ describe("questions and incomplete answers", () => {
 		expect(r.data).toBeUndefined();
 	});
 
-	it("rejects values outside a-d and 1-4, and unknown ids", async () => {
-		const r = await run({ answers: { ...all(3), oo1: 5, zz9: 1 } });
-		expect(r.report).toContain("Not a-d or 1-4: oo1.");
-		expect(r.report).toContain("Unknown question ids: zz9.");
-		expect(r.data).toBeUndefined();
+	it("rejects anything but known ids and 1 to 4", async () => {
+		for (const bad of [{ oo1: 5 }, { oo1: "b" }, { zz9: 1 }, { oo1: "Jane Doe" }])
+			await expect(run({ answers: { ...all(3), ...bad } })).rejects.toThrow("Invalid arguments");
+		await expect(run({ answers: all(3), name: "Jane" })).rejects.toThrow("Invalid arguments");
 	});
 });

@@ -4,9 +4,10 @@
  *
  * Content and scoring live in ../em-assessment.ts, mirrored by hand from the web page.
  *
- * Input choice: answers are keyed by question id (oo1..se3). A value is either the letter of the
- * option as this tool listed it (a-d, in the page's mixed order, so the person never sees a score)
- * or the score 1-4. Letters and numbers cannot be confused with each other.
+ * Input: question ids (oo1..se3) and numbers 1-4, nothing else: no free text, unknown keys refused.
+ * The options are listed in the page's mixed order, each with its number. Content is not recorded
+ * (CONTENT_NOT_RECORDED in ../mcp-usage.ts), so no answer text here may ask for a name, email or
+ * company, or send a result on to another tool.
  */
 
 import { z } from "zod";
@@ -28,7 +29,7 @@ import {
 import { bullets, FREE, next, sections, str, type ToolModule } from "./shared";
 
 const AREA_KEYS = DIMENSIONS.map((d) => d.key) as [string, ...string[]];
-const LETTERS = ["a", "b", "c", "d"];
+const ID_PATTERN = new RegExp(`^(${AREA_KEYS.join("|")})[1-3]$`);
 const TOTAL = DIMENSIONS.reduce((n, d) => n + d.questions.length, 0);
 const PAGE_URL = `https://www.marian.coach${EM_ASSESSMENT_PATH}?ref=mcp`;
 
@@ -36,14 +37,6 @@ const PAGE_URL = `https://www.marian.coach${EM_ASSESSMENT_PATH}?ref=mcp`;
 function order(di: number, qi: number): number[] {
 	const orders = [[2, 0, 3, 1], [1, 3, 0, 2], [3, 1, 2, 0], [0, 2, 1, 3]];
 	return orders[(di + qi * 2 + di * qi) % 4]!;
-}
-
-/** The score behind one submitted value, or undefined when it is neither a-d nor 1-4. */
-function scoreOf(value: unknown, di: number, qi: number): number | undefined {
-	const s = String(value).trim().toLowerCase();
-	const position = LETTERS.indexOf(s);
-	if (position >= 0) return DIMENSIONS[di]!.questions[qi]!.options[order(di, qi)[position]!]!.score;
-	return ["1", "2", "3", "4"].includes(s) ? Number(s) : undefined;
 }
 
 const band = (v: number): BandKey => (v < MID_FROM ? "junior" : v < SENIOR_FROM ? "mid" : "senior");
@@ -76,14 +69,14 @@ function score(scores: Record<string, number>) {
 function areaText(dm: Dimension): string {
 	const di = DIMENSIONS.indexOf(dm);
 	const questions = dm.questions.map((q, qi) => {
-		const options = order(di, qi).map((oi, pos) => `  ${LETTERS[pos]}) ${q.options[oi]!.text}`);
+		const options = order(di, qi).map((oi) => `  [${q.options[oi]!.score}] ${q.options[oi]!.text}`);
 		return [`${q.id}. ${q.text}`, ...options].join("\n");
 	});
 	return [`## ${dm.name} (area="${dm.key}")`, ...questions].join("\n");
 }
 
 const HOW_TO_ASK =
-	'Ask the user one area (3 questions) at a time, with the options as written. Each answer is what they did the last time this happened, not what they would like to do. Keep every answer, then call this tool once with answers = { "oo1": "b", "oo2": "d", ... } for all 27 ids: the letter of the chosen option (or its score 1-4 if you already have scores).';
+	'Ask the user one area (3 questions) at a time, showing the options in this order without the numbers. Each answer is what they did the last time this happened, not what they would like to do. Keep every answer, then call this tool once with answers = { "oo1": 3, "oo2": 1, ... } for all 27 ids: the number in brackets of the chosen option. Send only these ids and numbers, nothing about who the user is.';
 
 function result(scores: Record<string, number>) {
 	const { overall, lvl, held, ranked } = score(scores);
@@ -97,17 +90,6 @@ function result(scores: Record<string, number>) {
 		return `${title}\n${bullets(steps)}`;
 	});
 
-	const follow =
-		l1.dm.key === "pe"
-			? next("plan_performance_review", null, "if a review or a performance case is coming up.")
-			: l1.dm.key === "in"
-				? next("plan_influence_pitch", null, "with the one request you want a yes for.")
-				: next(
-						"search_marian_blog",
-						{ query: l1.dm.name },
-						"for more on the weakest area.",
-					);
-
 	return {
 		report: sections([
 			`${LEVELS[lvl].name}: overall ${f(overall)} of 4.0.`,
@@ -119,7 +101,7 @@ function result(scores: Record<string, number>) {
 			...plan,
 			`${DAY_90_NOTE} The same assessment on the web: ${PAGE_URL}`,
 			FAIR_USE,
-			follow,
+			"Next: ask the user which of the three gaps they want to work on first; its playbook link is above.",
 		]),
 		data: {
 			level: lvl,
@@ -134,7 +116,7 @@ export const assessEngineeringManager: ToolModule = {
 	service: {
 		id: "assess_engineering_manager",
 		title: "Engineering manager self-assessment",
-		description: `A self-assessment of your own soft skills as an engineering manager: 27 situation questions in 9 areas (1:1s, feedback, coaching, delegation, performance, team clarity, influence, change and AI, self-management). Without answers it returns the questions, all at once or one area at a time. With all 27 answers it returns your level (junior, mid or senior), nine area scores, three strengths, three gaps and a 90-day plan. It is for the person answering, not for rating someone else. ${FAIR_USE}`,
+		description: `A self-assessment of your own soft skills as an engineering manager: 27 situation questions in 9 areas (1:1s, feedback, coaching, delegation, performance, team clarity, influence, change and AI, self-management). Without answers it returns the questions, all at once or one area at a time. With all 27 answers (numbers 1 to 4) it returns your level (junior, mid or senior), nine area scores, three strengths, three gaps and a 90-day plan. It is for the person answering, not for rating someone else. It takes no names, and the server does not store answers or results. ${FAIR_USE}`,
 		tags: ["career", "engineering-management", "assessment", "self-assessment"],
 		examples: [
 			"How good am I as an engineering manager?",
@@ -150,10 +132,10 @@ export const assessEngineeringManager: ToolModule = {
 		sourcePath: EM_ASSESSMENT_PATH,
 		inputSchema: {
 			answers: z
-				.record(z.string(), z.union([z.string(), z.number()]))
+				.record(z.string().regex(ID_PATTERN), z.number().int().min(1).max(4))
 				.optional()
 				.describe(
-					"Your answers keyed by question id (oo1 to se3, 27 in total). Each value is the letter of the chosen option as listed (a, b, c or d) or its score (1 to 4). Omit to receive the questions first.",
+					"Your answers keyed by question id (oo1 to se3, 27 in total), each the number 1 to 4 of the chosen option. Omit to receive the questions first.",
 				),
 			area: z
 				.enum(AREA_KEYS)
@@ -165,39 +147,21 @@ export const assessEngineeringManager: ToolModule = {
 	},
 
 	handler: (a) => {
-		const given = Object.fromEntries(
-			Object.entries((a.answers ?? {}) as Record<string, unknown>).map(([k, v]) => [
-				k.trim().toLowerCase(),
-				v,
-			]),
-		);
-		const scores: Record<string, number> = {};
-		const invalid: string[] = [];
-		DIMENSIONS.forEach((dm, di) =>
-			dm.questions.forEach((q, qi) => {
-				if (!(q.id in given)) return;
-				const s = scoreOf(given[q.id], di, qi);
-				if (s === undefined) invalid.push(q.id);
-				else scores[q.id] = s;
-			}),
-		);
+		const scores = (a.answers ?? {}) as Record<string, number>;
 		const ids = DIMENSIONS.flatMap((d) => d.questions.map((q) => q.id));
-		const unknown = Object.keys(given).filter((k) => !ids.includes(k));
-		const missing = ids.filter((id) => !(id in scores) && !invalid.includes(id));
+		const missing = ids.filter((id) => !(id in scores));
 
-		if (missing.length === 0 && invalid.length === 0 && unknown.length === 0) return result(scores);
+		if (missing.length === 0) return result(scores);
 
 		const area = str(a.area);
 		const shown = area ? DIMENSIONS.filter((d) => d.key === area) : DIMENSIONS;
-		const answered = Object.keys(given).length > 0;
+		const answered = Object.keys(scores).length > 0;
 
 		if (answered) {
 			return {
 				report: sections([
 					`No level yet. Usable answers: ${Object.keys(scores).length} of ${TOTAL}.`,
-					missing.length > 0 && `Missing: ${missing.join(", ")}.`,
-					invalid.length > 0 && `Not a-d or 1-4: ${invalid.join(", ")}.`,
-					unknown.length > 0 && `Unknown question ids: ${unknown.join(", ")}.`,
+					`Missing: ${missing.join(", ")}.`,
 					area && shown.map(areaText).join("\n\n"),
 					"Send every answer again in one call, the earlier ones too: nothing is stored between calls.",
 					next(

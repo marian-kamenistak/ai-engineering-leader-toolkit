@@ -20,6 +20,7 @@
  * integration for the PostHog `api_call` event.
  */
 
+import { CONTENT_NOT_RECORDED } from "./mcp-usage";
 import { z } from "zod";
 import { dispatch, InvalidArgumentsError, UnknownServiceError } from "./core/dispatch";
 import { SERVICES } from "./core/services";
@@ -355,7 +356,10 @@ function problem(
 	});
 }
 
-function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unknown>) => void, status: number, ms: number) {
+function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unknown>) => void, status: number, ms: number, country?: string) {
+	// Content not recorded: tool, time, outcome, client name and country only. No caller id.
+	const bare = CONTENT_NOT_RECORDED.includes(id);
+	const client = ref.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30);
 	waitUntil(
 		fetch("https://eu.i.posthog.com/capture/", {
 			method: "POST",
@@ -363,8 +367,8 @@ function track(id: string, ref: string, ok: boolean, waitUntil: (p: Promise<unkn
 			body: JSON.stringify({
 				api_key: POSTHOG_KEY,
 				event: "api_call",
-				distinct_id: `api:${ref}`,
-				properties: {
+				distinct_id: bare ? "content-not-recorded" : `api:${ref}`,
+				properties: bare ? { tool: id, ref: client, ok, status, country, server: "eng-leadership-toolkit", $process_person_profile: false, $geoip_disable: true } : {
 					operation: id,
 					tool: id,
 					ref,
@@ -390,6 +394,7 @@ export async function handleApi(
 	const { sub, legacy } = resolved;
 	const started = Date.now();
 	const id = rid();
+	const country = (request as { cf?: { country?: string } }).cf?.country;
 
 	// Rate limit first, on every method but the preflight. The binding answers allow/deny only,
 	// so `remaining` is the limit while allowed and 0 when denied, never a running count.
@@ -532,7 +537,7 @@ export async function handleApi(
 
 	try {
 		const r = await dispatch(toolId, args);
-		track(toolId, ref, true, waitUntil, 200, Date.now() - started);
+		track(toolId, ref, true, waitUntil, 200, Date.now() - started, country);
 		return ok(
 			{
 				tool: toolId,
@@ -547,7 +552,7 @@ export async function handleApi(
 		);
 	} catch (e) {
 		if (e instanceof InvalidArgumentsError) {
-			track(toolId, ref, false, waitUntil, 400, Date.now() - started);
+			track(toolId, ref, false, waitUntil, 400, Date.now() - started, country);
 			const fields = e.message
 				.split("\n")
 				.filter((l) => /^ {2}\S+: /.test(l) && !l.includes(" — "))
@@ -560,9 +565,9 @@ export async function handleApi(
 				input_schema: inputSchema(toolId),
 			});
 		}
-		track(toolId, ref, false, waitUntil, e instanceof UnknownServiceError ? 404 : 500, Date.now() - started);
+		track(toolId, ref, false, waitUntil, e instanceof UnknownServiceError ? 404 : 500, Date.now() - started, country);
 		if (e instanceof UnknownServiceError) return problem(404, "unknown-tool", "Unknown tool", e.message, ctx);
-		console.error("api dispatch failed", toolId, e);
+		console.error("api dispatch failed", toolId, CONTENT_NOT_RECORDED.includes(toolId) ? (e as Error)?.name : e);
 		return problem(500, "internal-error", "Internal error", `Something failed on our side. Quote ${id} when you report it.`, ctx);
 	}
 }
